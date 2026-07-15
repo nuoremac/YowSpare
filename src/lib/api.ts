@@ -1,72 +1,53 @@
-import { OpenAPI as CoreOpenAPI } from "@/lib-core/core/OpenAPI";
-import { OpenAPI as SpareOpenAPI } from "@/lib-spare/core/OpenAPI";
-import { OpenAPI as StockOpenAPI } from "@/lib-stock/core/OpenAPI";
-import { OpenAPI as TiersOpenAPI } from "@/lib-tiers/core/OpenAPI";
-import { OpenAPI as BillingOpenAPI } from "@/yowyob-billing/core/OpenAPI";
+const AUTH_TOKEN_KEY = "yowspare.authToken";
+const TENANT_ID_KEY = "yowspare.tenantId";
+const ORGANIZATION_ID_KEY = "yowspare.organizationId";
+const AGENCY_ID_KEY = "yowspare.agencyId";
 
-type OpenApiLike = {
-  TOKEN?: unknown;
-  HEADERS?: unknown;
+const canUseStorage = () => typeof window !== "undefined";
+
+const setStorageValue = (key: string, value: string | null) => {
+  if (!canUseStorage()) return;
+  if (value) {
+    window.localStorage.setItem(key, value);
+  } else {
+    window.localStorage.removeItem(key);
+  }
 };
 
-const clients: OpenApiLike[] = [
-  CoreOpenAPI,
-  StockOpenAPI,
-  SpareOpenAPI,
-  TiersOpenAPI,
-  BillingOpenAPI,
-];
+const getStorageValue = (key: string) =>
+  canUseStorage() ? window.localStorage.getItem(key) : null;
 
-let authToken: string | null = null;
-let tenantId: string | null = null;
-let organizationId: string | null = null;
-let agencyId: string | null = null;
+export const setAuthToken = (token: string | null) =>
+  setStorageValue(AUTH_TOKEN_KEY, token);
 
-const applyAuth = () => {
-  const token = authToken || undefined;
+export const getAuthToken = () => getStorageValue(AUTH_TOKEN_KEY);
+
+export const setTenantId = (tenantId: string | null) =>
+  setStorageValue(TENANT_ID_KEY, tenantId);
+
+export const getTenantId = () => getStorageValue(TENANT_ID_KEY);
+
+export const setOrganizationId = (organizationId: string | null) =>
+  setStorageValue(ORGANIZATION_ID_KEY, organizationId);
+
+export const getOrganizationId = () => getStorageValue(ORGANIZATION_ID_KEY);
+
+export const setAgencyId = (agencyId: string | null) =>
+  setStorageValue(AGENCY_ID_KEY, agencyId);
+
+export const getAgencyId = () => getStorageValue(AGENCY_ID_KEY);
+
+export const getDefaultHeaders = () => {
   const headers: Record<string, string> = {};
+  const token = getAuthToken();
+  const tenantId = getTenantId();
+  const organizationId = getOrganizationId();
+  const agencyId = getAgencyId();
+
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (tenantId) headers["X-Tenant-Id"] = tenantId;
   if (organizationId) headers["X-Organization-Id"] = organizationId;
   if (agencyId) headers["X-Agency-Id"] = agencyId;
-  clients.forEach((client) => {
-    client.TOKEN = token;
-    client.HEADERS = Object.keys(headers).length ? headers : undefined;
-  });
-};
 
-export const setAuthToken = (token: string | null) => {
-  authToken = token;
-  applyAuth();
-};
-
-export const getAuthToken = () => authToken;
-
-export const setTenantId = (id: string | null) => {
-  tenantId = id;
-  applyAuth();
-};
-
-export const getTenantId = () => tenantId;
-
-export const setOrganizationId = (id: string | null) => {
-  organizationId = id;
-  applyAuth();
-};
-
-export const getOrganizationId = () => organizationId;
-
-export const setAgencyId = (id: string | null) => {
-  agencyId = id;
-  applyAuth();
-};
-
-export const getAgencyId = () => agencyId;
-
-export const getDefaultHeaders = (): Record<string, string> => {
-  const headers: Record<string, string> = {};
-  if (authToken) headers.Authorization = `Bearer ${authToken}`;
-  if (tenantId) headers["X-Tenant-Id"] = tenantId;
-  if (organizationId) headers["X-Organization-Id"] = organizationId;
-  if (agencyId) headers["X-Agency-Id"] = agencyId;
   return headers;
 };

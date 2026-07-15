@@ -23,6 +23,48 @@
       }
     ],
     "paths": {
+      "@/lib": [
+        "./src/lib/index"
+      ],
+      "@/lib/*": [
+        "./src/lib/*"
+      ],
+      "@/lib-core": [
+        "./src/lib-core/index"
+      ],
+      "@/lib-core/*": [
+        "./src/lib-core/*"
+      ],
+      "@/lib-spare": [
+        "./src/lib-spare/index"
+      ],
+      "@/lib-spare/*": [
+        "./src/lib-spare/*"
+      ],
+      "@/lib-stock": [
+        "./src/lib-stock/index"
+      ],
+      "@/lib-stock/*": [
+        "./src/lib-stock/*"
+      ],
+      "@/lib-tiers": [
+        "./src/lib-tiers/index"
+      ],
+      "@/lib-tiers/*": [
+        "./src/lib-tiers/*"
+      ],
+      "@/yowyob-billing": [
+        "./src/yowyob-billing/index"
+      ],
+      "@/yowyob-billing/*": [
+        "./src/yowyob-billing/*"
+      ],
+      "@/yowyob-tiers": [
+        "./src/yowyob-tiers/appServices"
+      ],
+      "@/yowyob-tiers/*": [
+        "./src/yowyob-tiers/*"
+      ],
       "@/*": [
         "./src/*"
       ]

@@ -36,12 +36,18 @@ export function getRoleAuthorities(raws: string[] | null | undefined): string[] 
 }
 
 export function formatRole(raw: string | null | undefined): string {
-  if (!raw) return "—";
+  if (!raw) return "-";
   const role = authorityName(raw);
-  return ROLE_LABELS[role] ?? role.replace(/^ROLE_/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return (
+    ROLE_LABELS[role] ??
+    role
+      .replace(/^ROLE_/, "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 }
 
 export function formatRoles(raws: string[] | null | undefined): string {
   const roles = getRoleAuthorities(raws);
-  return roles.length ? roles.map(formatRole).join(", ") : "—";
+  return roles.length ? roles.map(formatRole).join(", ") : "-";
 }

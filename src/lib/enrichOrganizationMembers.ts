@@ -8,7 +8,10 @@ export function enrichOrganizationMembers(
   const roleNames = new Map(
     roles
       .filter((role) => role.id)
-      .map((role) => [role.id as string, role.name || role.description || ""]),
+      .map((role) => [
+        role.id as string,
+        role.name || role.description || "",
+      ]),
   );
   const agencyNames = new Map(
     agencies
@@ -18,7 +21,10 @@ export function enrichOrganizationMembers(
 
   return members.map((member) => ({
     ...member,
-    roleName: member.roleName || (member.roleId ? roleNames.get(member.roleId) : undefined),
-    agencyName: member.agencyName || (member.agencyId ? agencyNames.get(member.agencyId) : undefined),
+    roleName:
+      member.roleName || (member.roleId ? roleNames.get(member.roleId) : undefined),
+    agencyName:
+      member.agencyName ||
+      (member.agencyId ? agencyNames.get(member.agencyId) : undefined),
   }));
 }

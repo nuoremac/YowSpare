@@ -1,252 +1,153 @@
-import { AnalyticsControllerService } from "@/lib-spare/services/AnalyticsControllerService";
-import { InvitationControllerService } from "@/lib-spare/services/InvitationControllerService";
-import { MaterialOperationsControllerService } from "@/lib-spare/services/MaterialOperationsControllerService";
-import { PurchaseOrderControllerService } from "@/lib-spare/services/PurchaseOrderControllerService";
-import { ReceiptControllerService } from "@/lib-spare/services/ReceiptControllerService";
-import { WarehouseControllerService } from "@/lib-spare/services/WarehouseControllerService";
-import type { PurchaseOrderDto } from "@/lib-spare/models/PurchaseOrderDto";
-import type { PurchaseOrderLineDto } from "@/lib-spare/models/PurchaseOrderLineDto";
-import type { CreatePurchaseOrderRequest } from "@/lib-spare/models/CreatePurchaseOrderRequest";
-import type { CreateReceiptRequest } from "@/lib-spare/models/CreateReceiptRequest";
-import type { ReceiptDto } from "@/lib-spare/models/ReceiptDto";
-import type { ReceiptLineDto } from "@/lib-spare/models/ReceiptLineDto";
-import type { SendInvitationRequest } from "@/lib-spare/models/SendInvitationRequest";
-import type { AnalyticsRecommendationDto } from "@/lib-spare/models/AnalyticsRecommendationDto";
-import type { DepartmentDto } from "@/lib-spare/models/DepartmentDto";
-import type { DepartmentMemberDto } from "@/lib-spare/models/DepartmentMemberDto";
-import type { ProductLocationDto } from "@/lib-spare/models/ProductLocationDto";
-import type { UpdateDepartmentRequest } from "@/lib-spare/models/UpdateDepartmentRequest";
-import type { UpsertProductLocationRequest } from "@/lib-spare/models/UpsertProductLocationRequest";
-import type { WarehouseLayoutDto } from "@/lib-spare/models/WarehouseLayoutDto";
+import { getDefaultHeaders } from "@/lib/api";
+import { withAppBasePath } from "@/lib/basePath";
+import type { InvitationDto } from "@/lib-spare/models/InvitationDto";
 
-export type ProductLocation = ProductLocationDto;
-export type WarehouseLayout = WarehouseLayoutDto;
-export type AnalyticsRecommendation = AnalyticsRecommendationDto;
-export type Department = {
-  id: string;
-  agencyId: string;
-  code: string;
-  name: string;
-  active: boolean;
-  updatedAt?: string;
-};
+export type JsonObject = Record<string, unknown>;
 
-export type DepartmentMember = {
-  id: string;
-  departmentId: string;
-  userId: string;
-  updatedAt?: string;
-};
-
-const toDepartment = (dto: DepartmentDto): Department => ({
-  id: dto.id || "",
-  agencyId: dto.agencyId || "",
-  code: dto.code || "",
-  name: dto.name || "",
-  active: dto.active !== false,
-  updatedAt: dto.updatedAt || undefined,
-});
-
-const toDepartmentMember = (dto: DepartmentMemberDto): DepartmentMember => ({
-  id: dto.id || `${dto.departmentId || ""}:${dto.userId || ""}`,
-  departmentId: dto.departmentId || "",
-  userId: dto.userId || "",
-  updatedAt: dto.updatedAt || undefined,
-});
-
-export class WarehousesService {
-  static listProductLocations(agencyId: string) {
-    return WarehouseControllerService.listLocations(agencyId);
-  }
-
-  static listLocationsForProduct(productId: string) {
-    return WarehouseControllerService.listLocationsForProduct(productId);
-  }
-
-  static upsertProductLocation(agencyId: string, productId: string, payload: UpsertProductLocationRequest) {
-    return WarehouseControllerService.upsertLocation(agencyId, productId, payload);
-  }
-
-  static getLayout(agencyId: string) {
-    return WarehouseControllerService.getLayout(agencyId);
-  }
-
-  static putLayout(agencyId: string, payload: WarehouseLayoutDto) {
-    return WarehouseControllerService.putLayout(agencyId, payload);
-  }
-}
-
-export class AnalyticsService {
-  static listReorderRecommendations(agencyId: string) {
-    return AnalyticsControllerService.list3(agencyId);
-  }
-
-  static recomputeReorderRecommendations(agencyId: string, days = 30) {
-    return AnalyticsControllerService.recompute(agencyId, days);
-  }
-}
-
-export class DepartmentsService {
-  static list(agencyId?: string) {
-    return MaterialOperationsControllerService.listDepartments(agencyId, undefined).then((rows) =>
-      (rows || []).map(toDepartment).filter((row) => !!row.id)
-    );
-  }
-
-  static create(payload: { agencyId: string; code: string; name: string; active?: boolean }) {
-    return MaterialOperationsControllerService.createDepartment(payload).then(toDepartment);
-  }
-
-  static update(id: string, payload: UpdateDepartmentRequest) {
-    return MaterialOperationsControllerService.updateDepartment(id, payload).then(toDepartment);
-  }
-
-  static delete(id: string) {
-    return MaterialOperationsControllerService.deleteDepartment(id);
-  }
-
-  static listMembers(id: string) {
-    return MaterialOperationsControllerService.listDepartmentMembers(id).then((rows) =>
-      (rows || []).map(toDepartmentMember).filter((row) => !!row.userId)
-    );
-  }
-
-  static assignMember(id: string, userId: string) {
-    return MaterialOperationsControllerService.addDepartmentMember(id, { userId }).then(toDepartmentMember);
-  }
-
-  static removeMember(id: string, userId: string) {
-    return MaterialOperationsControllerService.removeDepartmentMember(id, userId);
-  }
-}
-
-export class InvitationsService {
-  static send(payload: SendInvitationRequest) {
-    return InvitationControllerService.sendInvitation(payload);
-  }
-
-  static validate(token: string) {
-    return InvitationControllerService.validateToken(token);
-  }
-
-  static list() {
-    return InvitationControllerService.listInvitations();
-  }
-
-  static cancel(id: string) {
-    return InvitationControllerService.cancelInvitation(id);
-  }
-}
-
-export type PurchaseOrderLine = {
-  id: string;
+export type MaterialRequestItemDto = JsonObject & {
+  id?: string;
   productId: string;
-  productName: string;
-  sku: string;
-  qty: number;
-  unitPrice?: number | null;
+  quantityRequested?: number;
+  quantityApproved?: number;
+  quantityIssued?: number;
+  quantityReturned?: number;
+  note?: string;
 };
 
-export type PurchaseOrder = {
+export type MaterialRequestDto = JsonObject & {
   id: string;
-  poNumber: string;
-  supplierId?: string | null;
-  supplierName: string;
-  supplierAddress?: string | null;
-  status: string;
-  notes?: string | null;
-  lines: PurchaseOrderLine[];
-  totalHt?: number | null;
-  totalTva?: number | null;
-  totalTtc?: number | null;
-  retenueAir?: number | null;
-  retenueIr?: number | null;
-  netAPayer?: number | null;
+  agencyId?: string;
+  departmentId?: string;
+  requestedBy?: string;
+  reasonCode?: string;
+  reasonText?: string;
+  expectedReturnAt?: string;
+  status?: string;
+  items?: MaterialRequestItemDto[];
   createdAt?: string;
   updatedAt?: string;
 };
 
-export type CreatePurchaseOrderLineInput = {
+export type DepartmentDto = JsonObject & {
+  id: string;
+  agencyId: string;
+  code?: string;
+  name?: string;
+  description?: string;
+  active?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type DepartmentMemberDto = JsonObject & {
+  id?: string;
+  departmentId?: string;
+  userId: string;
+  userName?: string;
+  userEmail?: string;
+  roleName?: string;
+  joinedAt?: string;
+};
+
+export type WorkflowRequestDto = JsonObject & {
+  id: string;
+  type?: string;
+  status?: string;
+  requestedBy?: string;
+  payloadJson?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type TraceEventDto = JsonObject & {
+  id?: string;
+  action?: string;
+  message?: string;
+  createdAt?: string;
+};
+
+export type ProductLocation = JsonObject & {
+  id?: string;
+  agencyId: string;
+  productId: string;
+  binCode: string;
+  quantity?: number;
+  note?: string;
+  updatedAt?: string;
+};
+
+export type WarehouseLayout = JsonObject & {
+  id?: string;
+  agencyId?: string;
+  type?: string;
+  width?: number;
+  height?: number;
+  layout?: JsonObject;
+  rackCategories?: Record<string, string>;
+  updatedAt?: string;
+};
+
+export type AnalyticsRecommendation = JsonObject & {
+  id?: string;
+  productId?: string;
+  productName?: string;
+  productSku?: string;
+  categoryId?: string;
+  categoryName?: string;
+  currentQty?: number;
+  minQty?: number;
+  recommendedQty?: number;
+  reason?: string;
+  updatedAt?: string;
+};
+
+export type Department = DepartmentDto;
+export type DepartmentMember = DepartmentMemberDto;
+
+export type PurchaseOrderLine = JsonObject & {
+  id: string;
   productId: string;
   productName: string;
   sku: string;
   qty: number;
-  unitPrice?: number | null;
+  unitPrice?: number;
+  note?: string;
 };
 
-export type CreatePurchaseOrderInput = {
-  supplierId?: string | null;
+export type PurchaseOrder = JsonObject & {
+  id: string;
+  poNumber: string;
+  supplierId?: string;
   supplierName: string;
-  supplierAddress?: string | null;
-  notes?: string | null;
-  lines: CreatePurchaseOrderLineInput[];
+  supplierAddress?: string;
+  agencyId?: string;
+  status?: string;
+  expectedAt?: string;
+  notes?: string;
+  lines?: PurchaseOrderLine[];
+  createdAt?: string;
+  updatedAt?: string;
 };
 
-function toPurchaseOrder(dto: PurchaseOrderDto): PurchaseOrder {
-  return {
-    id: dto.id || "",
-    poNumber: dto.poNumber || "",
-    supplierId: dto.supplierId || null,
-    supplierName: dto.supplierName || "",
-    supplierAddress: dto.supplierAddress || null,
-    status: dto.status || "DRAFT",
-    notes: dto.notes || null,
-    lines: (dto.lines || []).map((l: PurchaseOrderLineDto) => ({
-      id: l.id || "",
-      productId: l.productId || "",
-      productName: l.productName || "",
-      sku: l.sku || "",
-      qty: l.qty || 0,
-      unitPrice: l.unitPrice ?? null,
-    })),
-    totalHt:    dto.totalHt    ?? null,
-    totalTva:   dto.totalTva   ?? null,
-    totalTtc:   dto.totalTtc   ?? null,
-    retenueAir: dto.retenueAir ?? null,
-    retenueIr:  dto.retenueIr  ?? null,
-    netAPayer:  dto.netAPayer  ?? null,
-    createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
-  };
-}
+export type CreatePurchaseOrderLineInput = JsonObject & {
+  productId: string;
+  productName?: string;
+  sku?: string;
+  qty: number;
+  unitPrice?: number;
+  note?: string;
+};
 
-export class PurchaseOrdersService {
-  static list(params?: { q?: string; status?: string }): Promise<PurchaseOrder[]> {
-    return PurchaseOrderControllerService.list(params?.q, params?.status)
-      .then((rows) => (rows || []).map(toPurchaseOrder));
-  }
+export type CreatePurchaseOrderInput = JsonObject & {
+  supplierId?: string;
+  supplierName?: string;
+  agencyId?: string;
+  expectedAt?: string;
+  notes?: string;
+  lines?: CreatePurchaseOrderLineInput[];
+};
 
-  static get(id: string): Promise<PurchaseOrder> {
-    return PurchaseOrderControllerService.get(id).then(toPurchaseOrder);
-  }
-
-  static create(body: CreatePurchaseOrderInput): Promise<PurchaseOrder> {
-    const request: CreatePurchaseOrderRequest = {
-      supplierName: body.supplierName,
-      lines: body.lines.map((line) => ({
-        productId: line.productId,
-        productName: line.productName,
-        sku: line.sku,
-        qty: line.qty,
-        unitPrice: line.unitPrice ?? undefined,
-      })),
-      supplierId: body.supplierId || undefined,
-      supplierAddress: body.supplierAddress || undefined,
-      notes: body.notes || undefined,
-    };
-    return PurchaseOrderControllerService.create(request).then(toPurchaseOrder);
-  }
-
-  static updateStatus(id: string, status: string): Promise<PurchaseOrder> {
-    return PurchaseOrderControllerService.updateStatus(id, { status }).then(toPurchaseOrder);
-  }
-
-  static delete(id: string): Promise<void> {
-    return PurchaseOrderControllerService.delete(id) as Promise<void>;
-  }
-}
-
-export type ReceiptLine = {
+export type ReceiptLine = JsonObject & {
   id: string;
   poLineId: string;
   productId: string;
@@ -254,102 +155,308 @@ export type ReceiptLine = {
   sku: string;
   orderedQty: number;
   receivedQty: number;
-  note?: string | null;
+  note?: string;
 };
 
-export type Receipt = {
+export type Receipt = JsonObject & {
   id: string;
   receiptNumber: string;
   poId: string;
   poNumber: string;
-  agencyId: string;
-  supplierId?: string | null;
-  supplierName: string;
-  supplierAddress?: string | null;
-  status: string;
-  stockPosted: boolean;
-  receivedAt?: string | null;
-  note?: string | null;
-  lines: ReceiptLine[];
+  agencyId?: string;
+  supplierId?: string;
+  supplierName?: string;
+  supplierAddress?: string;
+  status?: string;
+  stockPosted?: boolean;
+  receivedAt?: string;
+  note?: string;
+  lines?: ReceiptLine[];
   createdAt?: string;
   updatedAt?: string;
 };
 
-export type CreateReceiptLineInput = {
-  poLineId: string;
-  productId: string;
-  productName: string;
-  sku: string;
-  orderedQty: number;
-  receivedQty: number;
-  note?: string | null;
+export type CreateReceiptLineInput = JsonObject & {
+  poLineId?: string;
+  productId?: string;
+  productName?: string;
+  sku?: string;
+  orderedQty?: number;
+  receivedQty?: number;
+  note?: string;
 };
 
-export type CreateReceiptInput = {
-  poId: string;
-  agencyId: string;
-  note?: string | null;
-  lines: CreateReceiptLineInput[];
+export type CreateReceiptInput = JsonObject & {
+  poId?: string;
+  poNumber?: string;
+  agencyId?: string;
+  supplierId?: string;
+  supplierName?: string;
+  supplierAddress?: string;
+  status?: string;
+  receivedAt?: string;
+  note?: string;
+  lines?: CreateReceiptLineInput[];
 };
 
-function toReceipt(dto: ReceiptDto): Receipt {
-  return {
-    id: dto.id || "",
-    receiptNumber: dto.receiptNumber || "",
-    poId: dto.poId || "",
-    poNumber: dto.poNumber || "",
-    agencyId: dto.agencyId || "",
-    supplierId: dto.supplierId || null,
-    supplierName: dto.supplierName || "",
-    supplierAddress: dto.supplierAddress || null,
-    status: dto.status || "PARTIAL",
-    stockPosted: dto.stockPosted === true,
-    receivedAt: dto.receivedAt || null,
-    note: dto.note || null,
-    lines: (dto.lines || []).map((l: ReceiptLineDto) => ({
-      id: l.id || "",
-      poLineId: l.poLineId || "",
-      productId: l.productId || "",
-      productName: l.productName || "",
-      sku: l.sku || "",
-      orderedQty: l.orderedQty || 0,
-      receivedQty: l.receivedQty || 0,
-      note: l.note || null,
-    })),
-    createdAt: dto.createdAt,
-    updatedAt: dto.updatedAt,
-  };
-}
+export type SendInvitationRequest = JsonObject & {
+  email?: string;
+  role?: string;
+  roleId?: string;
+  organizationId?: string;
+  agencyId?: string;
+};
 
-export class ReceiptsService {
-  static list(params?: { poId?: string; stockPosted?: boolean }): Promise<Receipt[]> {
-    return ReceiptControllerService.list(params?.poId, params?.stockPosted)
-      .then((rows) => (rows || []).map(toReceipt));
+type ApiEnvelope<T> = {
+  success?: boolean;
+  data?: T;
+  message?: string;
+  errorCode?: string;
+};
+
+const unwrap = <T,>(payload: ApiEnvelope<T> | T | null): T => {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    "data" in payload
+  ) {
+    return (payload as ApiEnvelope<T>).data as T;
+  }
+  return payload as T;
+};
+
+const parseResponsePayload = async (response: Response) => {
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.toLowerCase().includes("application/json")) {
+    return response.json().catch(() => null);
+  }
+  return response.text().catch(() => "");
+};
+
+const createApiError = <T,>(
+  response: Response,
+  payload: ApiEnvelope<T> | T | null,
+) => {
+  const message =
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    "message" in payload &&
+    typeof (payload as ApiEnvelope<T>).message === "string"
+      ? (payload as ApiEnvelope<T>).message
+      : response.statusText;
+  const error = new Error(message);
+  (error as Error & { status?: number; statusText?: string; body?: unknown; url?: string }).status =
+    response.status;
+  (error as Error & { statusText?: string }).statusText = response.statusText;
+  (error as Error & { body?: unknown }).body = payload || undefined;
+  (error as Error & { url?: string }).url = response.url;
+  return error;
+};
+
+const request = async <T,>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> => {
+  const headers = new Headers(init.headers);
+  Object.entries(getDefaultHeaders()).forEach(([key, value]) => headers.set(key, value));
+
+  const body = init.body;
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const isBinary =
+    (typeof Blob !== "undefined" && body instanceof Blob) ||
+    body instanceof ArrayBuffer;
+  if (body !== undefined && !isForm && !isBinary && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
 
-  static get(id: string): Promise<Receipt> {
-    return ReceiptControllerService.get(id).then(toReceipt);
+  const response = await fetch(withAppBasePath(path), {
+    ...init,
+    headers,
+    body,
+  });
+  const payload = (await parseResponsePayload(response)) as ApiEnvelope<T> | T | null;
+  if (!response.ok) {
+    throw createApiError(response, payload);
   }
+  return unwrap<T>(payload);
+};
 
-  static create(body: CreateReceiptInput): Promise<Receipt> {
-    const request: CreateReceiptRequest = {
-      poId: body.poId,
-      agencyId: body.agencyId,
-      note: body.note || undefined,
-      lines: body.lines.map((line) => ({
-        poLineId: line.poLineId,
-        productId: line.productId,
-        productName: line.productName,
-        sku: line.sku,
-        orderedQty: line.orderedQty,
-        receivedQty: line.receivedQty,
-        note: line.note || undefined,
-      })),
-    };
-    return ReceiptControllerService.create(request).then(toReceipt);
-  }
+const requestJson = <T,>(path: string, body: unknown, method = "POST") =>
+  request<T>(path, { method, body: JSON.stringify(body) });
 
-  static postToStock(id: string): Promise<Receipt> {
-    return ReceiptControllerService.postToStock(id).then(toReceipt);
-  }
-}
+const queryString = (params: Record<string, string | number | boolean | null | undefined>) => {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  });
+  const value = search.toString();
+  return value ? `?${value}` : "";
+};
+
+const sparePath = (path: string) => `/api/spare${path}`;
+const enc = (value: string) => encodeURIComponent(value);
+
+export const MaterialOperationsControllerService = {
+  listMaterialRequests: (agencyId?: string, departmentId?: string, status?: string) =>
+    request<MaterialRequestDto[]>(
+      sparePath(`/material-requests${queryString({ agencyId, departmentId, status })}`),
+    ),
+  createMaterialRequest: (requestBody: JsonObject) =>
+    requestJson<MaterialRequestDto>(sparePath("/material-requests"), requestBody),
+  registerReturn: (id: string, requestBody: JsonObject) =>
+    requestJson<MaterialRequestDto>(
+      sparePath(`/material-requests/${enc(id)}/return`),
+      requestBody,
+    ),
+  reject1: (id: string, requestBody: JsonObject = {}) =>
+    requestJson<MaterialRequestDto>(
+      sparePath(`/material-requests/${enc(id)}/reject`),
+      requestBody,
+    ),
+  issue: (id: string, requestBody: JsonObject) =>
+    requestJson<MaterialRequestDto>(
+      sparePath(`/material-requests/${enc(id)}/issue`),
+      requestBody,
+    ),
+  close: (id: string, requestBody: JsonObject = {}) =>
+    requestJson<MaterialRequestDto>(
+      sparePath(`/material-requests/${enc(id)}/close`),
+      requestBody,
+    ),
+  approve1: (id: string) =>
+    request<MaterialRequestDto>(sparePath(`/material-requests/${enc(id)}/approve`), {
+      method: "POST",
+    }),
+  listDepartments: (agencyId?: string, active?: boolean) =>
+    request<DepartmentDto[]>(sparePath(`/departments${queryString({ agencyId, active })}`)),
+  createDepartment: (requestBody: JsonObject) =>
+    requestJson<DepartmentDto>(sparePath("/departments"), requestBody),
+  updateDepartment: (id: string, requestBody: JsonObject) =>
+    requestJson<DepartmentDto>(sparePath(`/departments/${enc(id)}`), requestBody, "PATCH"),
+  deleteDepartment: (id: string) =>
+    request<void>(sparePath(`/departments/${enc(id)}`), { method: "DELETE" }),
+  listDepartmentMembers: (id: string) =>
+    request<DepartmentMemberDto[]>(sparePath(`/departments/${enc(id)}/members`)),
+  addDepartmentMember: (id: string, requestBody: JsonObject) =>
+    requestJson<DepartmentMemberDto>(sparePath(`/departments/${enc(id)}/members`), requestBody),
+  removeDepartmentMember: (id: string, userId: string) =>
+    request<void>(sparePath(`/departments/${enc(id)}/members/${enc(userId)}`), {
+      method: "DELETE",
+    }),
+  getMaterialRequest: (id: string) =>
+    request<MaterialRequestDto>(sparePath(`/material-requests/${enc(id)}`)),
+  listTraceEvents: (id: string) =>
+    request<TraceEventDto[]>(sparePath(`/material-requests/${enc(id)}/trace-events`)),
+};
+
+export const WorkflowControllerService = {
+  list: (status?: string, type?: string) =>
+    request<WorkflowRequestDto[]>(sparePath(`/workflow/requests${queryString({ status, type })}`)),
+  create: (requestBody: JsonObject) =>
+    requestJson<WorkflowRequestDto>(sparePath("/workflow/requests"), requestBody),
+  approve: (id: string) =>
+    request<WorkflowRequestDto>(sparePath(`/workflow/requests/${enc(id)}/approve`), {
+      method: "POST",
+    }),
+  reject: (id: string) =>
+    request<WorkflowRequestDto>(sparePath(`/workflow/requests/${enc(id)}/reject`), {
+      method: "POST",
+    }),
+};
+
+export const WarehousesService = {
+  listProductLocations: (agencyId: string) =>
+    request<ProductLocation[]>(sparePath(`/warehouses/${enc(agencyId)}/product-locations`)),
+  listLocationsForProduct: (productId: string) =>
+    request<ProductLocation[]>(sparePath(`/warehouses/products/${enc(productId)}/locations`)),
+  upsertProductLocation: (
+    agencyId: string,
+    productId: string,
+    requestBody: JsonObject,
+  ) =>
+    requestJson<ProductLocation>(
+      sparePath(`/warehouses/${enc(agencyId)}/product-locations/${enc(productId)}`),
+      requestBody,
+      "PUT",
+    ),
+  getLayout: (agencyId: string) =>
+    request<WarehouseLayout>(sparePath(`/warehouses/${enc(agencyId)}/layout`)),
+  putLayout: (agencyId: string, requestBody: JsonObject) =>
+    requestJson<WarehouseLayout>(
+      sparePath(`/warehouses/${enc(agencyId)}/layout`),
+      requestBody,
+      "PUT",
+    ),
+};
+
+export const AnalyticsService = {
+  listReorderRecommendations: (agencyId: string) =>
+    request<AnalyticsRecommendation[]>(
+      sparePath(`/analytics/reorder-recommendations${queryString({ agencyId })}`),
+    ),
+  recomputeReorderRecommendations: (agencyId: string, days?: number) =>
+    request<AnalyticsRecommendation[]>(
+      sparePath(
+        `/analytics/reorder-recommendations/recompute${queryString({ agencyId, days })}`,
+      ),
+      { method: "POST" },
+    ),
+};
+
+export const DepartmentsService = {
+  list: (agencyId?: string) =>
+    MaterialOperationsControllerService.listDepartments(agencyId, undefined),
+  create: (requestBody: JsonObject) =>
+    MaterialOperationsControllerService.createDepartment(requestBody),
+  update: (id: string, requestBody: JsonObject) =>
+    MaterialOperationsControllerService.updateDepartment(id, requestBody),
+  delete: (id: string) => MaterialOperationsControllerService.deleteDepartment(id),
+  listMembers: (departmentId: string) =>
+    MaterialOperationsControllerService.listDepartmentMembers(departmentId),
+  assignMember: (departmentId: string, userId: string) =>
+    MaterialOperationsControllerService.addDepartmentMember(departmentId, { userId }),
+  removeMember: (departmentId: string, userId: string) =>
+    MaterialOperationsControllerService.removeDepartmentMember(departmentId, userId),
+};
+
+export const PurchaseOrdersService = {
+  list: (params: { q?: string; status?: string } = {}) =>
+    request<PurchaseOrder[]>(sparePath(`/purchase-orders${queryString(params)}`)),
+  get: (id: string) => request<PurchaseOrder>(sparePath(`/purchase-orders/${enc(id)}`)),
+  create: (requestBody: CreatePurchaseOrderInput) =>
+    requestJson<PurchaseOrder>(sparePath("/purchase-orders"), requestBody),
+  updateStatus: (id: string, status: string) =>
+    requestJson<PurchaseOrder>(
+      sparePath(`/purchase-orders/${enc(id)}/status`),
+      { status },
+      "PATCH",
+    ),
+  delete: (id: string) =>
+    request<void>(sparePath(`/purchase-orders/${enc(id)}`), { method: "DELETE" }),
+};
+
+export const ReceiptsService = {
+  list: (params: { poId?: string; stockPosted?: boolean } = {}) =>
+    request<Receipt[]>(sparePath(`/receipts${queryString(params)}`)),
+  get: (id: string) => request<Receipt>(sparePath(`/receipts/${enc(id)}`)),
+  create: (requestBody: CreateReceiptInput) =>
+    requestJson<Receipt>(sparePath("/receipts"), requestBody),
+  postToStock: (id: string) =>
+    request<Receipt>(sparePath(`/receipts/${enc(id)}/post-to-stock`), {
+      method: "PATCH",
+    }),
+};
+
+export const InvitationsService = {
+  send: (requestBody: SendInvitationRequest) =>
+    requestJson<InvitationDto>(sparePath("/invitations"), requestBody),
+  validate: (token: string) =>
+    request<InvitationDto>(sparePath(`/invitations/validate/${enc(token)}`)),
+  list: () => request<InvitationDto[]>(sparePath("/invitations")),
+  cancel: (id: string) =>
+    request<void>(sparePath(`/invitations/${enc(id)}`), { method: "DELETE" }),
+};

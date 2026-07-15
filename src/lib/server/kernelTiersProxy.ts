@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  buildKernelUrl,
+  DEFAULT_KERNEL_BASE_URL,
+} from "@/lib/server/kernelUrl";
 
 const DEFAULT_LOCAL_TENANT_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -24,8 +28,9 @@ const fileImageUrl = (fileId: string) =>
 const getKernelConfiguration = () => {
   const baseUrl = (
     process.env.KERNEL_CORE_DEST ||
+    process.env.KERNEL_CORE_API_DEST ||
     process.env.TIERS_API_DEST ||
-    "http://localhost:8080"
+    DEFAULT_KERNEL_BASE_URL
   ).replace(/\/+$/, "");
   const clientId = process.env.KERNEL_CORE_CLIENT_ID;
   const apiKey = process.env.KERNEL_CORE_API_KEY;
@@ -46,7 +51,8 @@ const parseJsonBody = async (request: Request): Promise<unknown> => {
 
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
-    return request.arrayBuffer();
+    const body = await request.arrayBuffer();
+    return body.byteLength ? body : undefined;
   }
 
   const text = await request.text();
@@ -347,6 +353,7 @@ const buildUpstreamHeaders = (
   const headers = new Headers();
   const forwardedHeaders = [
     "accept",
+    "accept-language",
     "authorization",
     "content-type",
     "x-agency-id",
@@ -379,6 +386,11 @@ const createProxyResponse = async (
     "content-type",
     contentType || "application/octet-stream",
   );
+
+  const contentDisposition = response.headers.get("content-disposition");
+  if (contentDisposition) {
+    responseHeaders.set("content-disposition", contentDisposition);
+  }
 
   if (!contentType.toLowerCase().includes("application/json")) {
     return new NextResponse(response.body, {
@@ -432,9 +444,9 @@ export const proxyTiersRequest = async (
       upstreamSearch.set("organizationId", organizationId);
     }
     const search = upstreamSearch.size ? `?${upstreamSearch.toString()}` : "";
-    const upstreamUrl = new URL(
-      `/api/${mappedRequest.path}${search}`,
+    const upstreamUrl = buildKernelUrl(
       configuration.baseUrl,
+      `/api/${mappedRequest.path}${search}`,
     );
     const headers = buildUpstreamHeaders(
       request,
@@ -460,9 +472,9 @@ export const proxyTiersRequest = async (
     let response = await fetch(upstreamUrl, requestInit);
     const fallbackPath = mapLegacySettingsFallbackPath(mappedRequest.path);
     if (response.status === 404 && fallbackPath) {
-      const fallbackUrl = new URL(
-        `/api/${fallbackPath}${search}`,
+      const fallbackUrl = buildKernelUrl(
         configuration.baseUrl,
+        `/api/${fallbackPath}${search}`,
       );
       response = await fetch(fallbackUrl, requestInit);
     }

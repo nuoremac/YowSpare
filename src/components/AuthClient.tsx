@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import MarketingShell from "@/components/MarketingShell";
+import WarehouseHeroScene from "@/components/WarehouseHeroScene";
 import { useT } from "@/components/i18n/useT";
 import { withAppBasePath } from "@/lib/basePath";
 
@@ -15,6 +16,7 @@ const pageCopy = {
       primary: "Start free",
       secondary: "Book a demo",
       proof: "Built for warehouses, workshops, plants, depots, and field maintenance teams.",
+      sceneLabel: "Interactive 3D YowSpare warehouse with racks, bins, and stock locations",
     },
     stats: [
       ["30%", "less emergency purchasing"],
@@ -35,6 +37,20 @@ const pageCopy = {
       ["Supplier directory", "Maintain supplier contacts, lead times, MOQs, and preferred parts."],
       ["Traceability", "Follow every purchase, receipt, movement, adjustment, and exception."],
     ],
+    difference: {
+      label: "The YowSpare difference",
+      title: "Every stock movement keeps its business context, all the way to the bin.",
+      body:
+        "Most inventory tools record a quantity change. YowSpare connects the employee's need, the approval decision, the purchase or stock issue, the goods receipt, and the final physical location in one controlled workflow that remains usable with unreliable connectivity.",
+      outcome: "One source of truth from operational intent to physical stock.",
+      steps: [
+        ["Request", "Capture who needs what, where, and why."],
+        ["Decide", "Apply role-based approval before stock moves."],
+        ["Execute", "Purchase, receive, transfer, or issue the item."],
+        ["Locate", "Split quantities across exact warehouse bins."],
+        ["Trace", "Keep the complete decision and movement history."],
+      ],
+    },
     benefits: {
       title: "Designed for the reality of industrial operations.",
       body:
@@ -60,6 +76,7 @@ const pageCopy = {
       primary: "Demarrer",
       secondary: "Reserver une demo",
       proof: "Concu pour entrepots, ateliers, usines, depots et equipes terrain.",
+      sceneLabel: "Entrepot YowSpare interactif en 3D avec racks, bacs et emplacements de stock",
     },
     stats: [
       ["30%", "moins d'achats urgents"],
@@ -80,6 +97,20 @@ const pageCopy = {
       ["Fournisseurs", "Gardez contacts, delais, MOQ et pieces preferees par fournisseur."],
       ["Tracabilite", "Suivez achats, receptions, mouvements, ajustements et exceptions."],
     ],
+    difference: {
+      label: "La différence YowSpare",
+      title: "Chaque mouvement de stock conserve son contexte, jusqu'au bac.",
+      body:
+        "Les outils classiques enregistrent surtout une variation de quantité. YowSpare relie le besoin d'un employé, la décision d'approbation, l'achat ou la sortie de stock, la réception et l'emplacement physique final dans un même flux contrôlé, utilisable même lorsque la connexion est instable.",
+      outcome: "Une source unique de vérité, du besoin opérationnel au stock physique.",
+      steps: [
+        ["Demander", "Précisez qui a besoin de quoi, où et pourquoi."],
+        ["Décider", "Appliquez les validations selon les rôles avant tout mouvement."],
+        ["Exécuter", "Achetez, réceptionnez, transférez ou sortez l'article."],
+        ["Localiser", "Répartissez les quantités dans les bacs exacts."],
+        ["Tracer", "Conservez tout l'historique des décisions et mouvements."],
+      ],
+    },
     benefits: {
       title: "Concu pour la realite des operations industrielles.",
       body:
@@ -143,17 +174,8 @@ export default function AuthClient() {
         </div>
 
         <div className="relative">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-            <Image
-              src={withAppBasePath("/icons/yowspare_3d_hero.png")}
-              alt="YowSpare warehouse, inventory, and procurement workspace"
-              width={1200}
-              height={900}
-              priority
-              className="aspect-[4/3] w-full object-cover"
-            />
-          </div>
-          <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-white/30 bg-white/90 p-4 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+          <WarehouseHeroScene label={c.hero.sceneLabel} />
+          <div className="pointer-events-none absolute bottom-4 left-4 right-4 rounded-lg border border-white/40 bg-white/90 p-4 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-950/90">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {c.stats.map(([value, label]) => (
                 <div key={label}>
@@ -183,6 +205,39 @@ export default function AuthClient() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="difference" className="border-y border-slate-200 bg-white py-20 dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-end">
+            <div>
+              <p className="text-sm font-bold uppercase text-blue-600 dark:text-blue-400">{c.difference.label}</p>
+              <h2 className="mt-3 text-3xl font-bold text-slate-950 sm:text-4xl dark:text-white">
+                {c.difference.title}
+              </h2>
+            </div>
+            <div>
+              <p className="text-base leading-7 text-slate-600 dark:text-slate-300">{c.difference.body}</p>
+              <p className="mt-5 border-l-4 border-blue-600 pl-4 text-sm font-bold text-slate-950 dark:text-white">
+                {c.difference.outcome}
+              </p>
+            </div>
+          </div>
+
+          <ol className="mt-12 grid border-y border-slate-200 sm:grid-cols-5 sm:divide-x sm:divide-slate-200 dark:border-slate-800 dark:sm:divide-slate-800">
+            {c.difference.steps.map(([title, body], index) => (
+              <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-slate-200 py-5 last:border-b-0 sm:block sm:border-b-0 sm:px-4 sm:py-6 dark:border-slate-800">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-600 text-sm font-bold text-white" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="sm:mt-4">
+                  <h3 className="text-sm font-bold text-slate-950 dark:text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

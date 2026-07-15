@@ -111,11 +111,24 @@ export default function RegisterClient() {
 
       await UsersService.updateMyPlan({ plan: "FREELANCE" });
 
+      if (!businessActor.id) {
+        setError(t("auth.register.error.failed"));
+        return;
+      }
+
+      const organizationName = company.trim();
       const organization = await OrganizationsService.createOrganization({
         businessActorId: businessActor.id,
-        name: company.trim(),
+        code: organizationName
+          .toUpperCase()
+          .replace(/[^A-Z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 32) || "YOWSPARE-ORG",
+        service: "ORGANIZATION",
+        shortName: organizationName,
+        longName: organizationName,
         email: email.trim().toLowerCase(),
-        description: `${company.trim()} HQ`,
+        description: `${organizationName} HQ`,
       });
 
       setOrganizationId(organization?.id || null);
@@ -126,7 +139,7 @@ export default function RegisterClient() {
           email: email.trim().toLowerCase(),
           password: pwd,
         });
-        if (refreshedSession?.token) {
+        if ("token" in refreshedSession && refreshedSession.token) {
           setToken(refreshedSession.token);
           authenticatedUser = refreshedSession.user || authenticatedUser;
           setTenantId(authenticatedUser?.tenantId || null);

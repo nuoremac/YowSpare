@@ -1,6 +1,5 @@
-import { getOrganizationId } from "@/lib/api";
-import { OpenAPI } from "@/lib-tiers/core/OpenAPI";
-import { request } from "@/lib-tiers/core/request";
+import { getDefaultHeaders, getOrganizationId } from "@/lib/api";
+import { withAppBasePath } from "@/lib/basePath";
 
 export type Supplier = {
   id: string;
@@ -52,17 +51,17 @@ type KernelSupplier = {
   updatedAt?: string;
   modifiedAt?: string;
   createdAt?: string;
-  deletedAt?: string | null;
 };
 
 type SupplierOverlay = Pick<Supplier, "email" | "phone" | "address" | "notes" | "status" | "updatedAt">;
+type ApiEnvelope<T> = { success?: boolean; data?: T; message?: string; errorCode?: string };
 
 const SUPPLIER_OVERLAY_KEY = "yowspare:supplier-overlays:v1";
 const SUPPLIER_PRODUCTS_KEY = "yowspare:supplier-products:v1";
 
 const isBrowser = () => typeof window !== "undefined";
 
-const readJson = <T>(key: string, fallback: T): T => {
+const readJson = <T,>(key: string, fallback: T): T => {
   if (!isBrowser()) return fallback;
   try {
     const raw = window.localStorage.getItem(key);
@@ -117,6 +116,62 @@ const randomId = () =>
 
 const supplierCode = (name: string, id?: string) =>
   `${slugify(name)}-${(id || randomId()).replace(/-/g, "").slice(0, 8)}`;
+
+const unwrap = <T,>(payload: ApiEnvelope<T> | T | null): T => {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    "data" in payload
+  ) {
+    return (payload as ApiEnvelope<T>).data as T;
+  }
+  return payload as T;
+};
+
+const request = async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
+  const headers = new Headers(init.headers);
+  Object.entries(getDefaultHeaders()).forEach(([key, value]) => headers.set(key, value));
+
+  const body = init.body;
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const isBinary =
+    (typeof Blob !== "undefined" && body instanceof Blob) ||
+    body instanceof ArrayBuffer;
+  if (body !== undefined && !isForm && !isBinary && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(withAppBasePath(path), {
+    ...init,
+    headers,
+    body,
+  });
+  const contentType = response.headers.get("content-type") || "";
+  const payload = contentType.toLowerCase().includes("application/json")
+    ? ((await response.json().catch(() => null)) as ApiEnvelope<T> | T | null)
+    : ((await response.text().catch(() => "")) as T);
+
+  if (!response.ok) {
+    const message =
+      payload &&
+      typeof payload === "object" &&
+      !Array.isArray(payload) &&
+      "message" in payload &&
+      typeof (payload as ApiEnvelope<T>).message === "string"
+        ? (payload as ApiEnvelope<T>).message
+        : response.statusText;
+    const error = new Error(message);
+    (error as Error & { status?: number; body?: unknown }).status = response.status;
+    (error as Error & { body?: unknown }).body = payload || undefined;
+    throw error;
+  }
+
+  return unwrap<T>(payload as ApiEnvelope<T> | T | null);
+};
+
+const requestJson = <T,>(path: string, body: unknown, method = "POST") =>
+  request<T>(path, { method, body: JSON.stringify(body) });
 
 const readSupplierOverlays = () =>
   readJson<Record<string, SupplierOverlay>>(SUPPLIER_OVERLAY_KEY, {});
@@ -191,46 +246,34 @@ const writeSupplierProductIndex = (index: Record<string, SupplierProduct[]>) => 
 
 export class SuppliersService {
   static async list() {
-    const rows = await request<KernelSupplier[]>(OpenAPI, {
-      method: "GET",
-      url: "/suppliers",
-      query: { organizationId: requireOrganizationId() },
-    });
+    const organizationId = requireOrganizationId();
+    const rows = await request<KernelSupplier[]>(
+      `/api/tiers/suppliers?organizationId=${encodeURIComponent(organizationId)}`,
+    );
     return (rows || []).map(fromKernel);
   }
 
   static async create(payload: UpsertSupplierPayload) {
-    const created = await request<KernelSupplier>(OpenAPI, {
-      method: "POST",
-      url: "/suppliers",
-      body: toRequest(payload),
-      mediaType: "application/json",
-    });
+    const created = await requestJson<KernelSupplier>("/api/tiers/suppliers", toRequest(payload));
     const mapped = fromKernel(created);
-    if (!mapped.id) return mapped;
-    writeSupplierOverlay(mapped.id, payload);
+    if (mapped.id) writeSupplierOverlay(mapped.id, payload);
     return fromKernel(created);
   }
 
   static async upsert(id: string, payload: UpsertSupplierPayload) {
-    const saved = await request<KernelSupplier>(OpenAPI, {
-      method: "PATCH",
-      url: "/suppliers/{id}",
-      path: { id },
-      body: toUpdateRequest(id, payload),
-      mediaType: "application/json",
-    });
+    const saved = await requestJson<KernelSupplier>(
+      `/api/tiers/suppliers/${encodeURIComponent(id)}`,
+      toUpdateRequest(id, payload),
+      "PATCH",
+    );
     const mapped = fromKernel(saved);
-    if (!mapped.id) return mapped;
-    writeSupplierOverlay(mapped.id, payload);
+    if (mapped.id) writeSupplierOverlay(mapped.id, payload);
     return fromKernel(saved);
   }
 
   static async delete(id: string) {
-    await request<void>(OpenAPI, {
+    await request<void>(`/api/tiers/suppliers/${encodeURIComponent(id)}`, {
       method: "DELETE",
-      url: "/suppliers/{id}",
-      path: { id },
     });
     removeSupplierOverlay(id);
     const index = readSupplierProductIndex();
@@ -245,7 +288,7 @@ export class SuppliersService {
   static upsertSupplierProduct(
     supplierId: string,
     productId: string,
-    payload: { leadTimeDays?: number; moq?: number; preferred?: boolean; unitPrice?: number }
+    payload: { leadTimeDays?: number; moq?: number; preferred?: boolean; unitPrice?: number },
   ) {
     const index = readSupplierProductIndex();
     const rows = index[supplierId] || [];

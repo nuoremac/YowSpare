@@ -41,29 +41,31 @@ NEXT_PUBLIC_SPARE_API_BASE=/api/spare
 NEXT_PUBLIC_TIERS_API_BASE=/api/tiers
 NEXT_PUBLIC_BILLING_API_BASE=/api/billing
 NEXT_PUBLIC_ACCOUNTING_API_BASE=/api/accounting
+NEXT_PUBLIC_KERNEL_CORE_BASE_URL=https://kernel-core.yowyob.com
 ```
 
 And configure upstream targets (used by Next.js rewrites):
 
 ```bash
-KERNEL_CORE_DEST=https://yowspare-backend.onrender.com
+KERNEL_CORE_DEST=https://kernel-core.yowyob.com
 KERNEL_CORE_CLIENT_ID=your-client-application-id
 KERNEL_CORE_API_KEY=your-server-side-client-secret
 KERNEL_CORE_DEFAULT_TENANT_ID=your-platform-tenant-uuid
-CORE_API_DEST=https://yowspare-backend.onrender.com
+CORE_API_DEST=https://kernel-core.yowyob.com
 CORE_API_PATH_PREFIX=/api
-STOCK_API_DEST=https://yowspare-backend.onrender.com
+STOCK_API_DEST=https://kernel-core.yowyob.com
 STOCK_API_PATH_PREFIX=/api
-SPARE_API_DEST=https://yowspare-backend.onrender.com
+SPARE_API_DEST=https://kernel-core.yowyob.com
 SPARE_API_PATH_PREFIX=/api/spare
-TIERS_API_DEST=https://yowspare-backend.onrender.com
+TIERS_API_DEST=https://kernel-core.yowyob.com
 TIERS_API_PATH_PREFIX=/api
-BILLING_API_DEST=https://yowspare-backend.onrender.com
-ACCOUNTING_API_DEST=https://yowspare-backend.onrender.com
+BILLING_API_DEST=https://kernel-core.yowyob.com
+ACCOUNTING_API_DEST=https://kernel-core.yowyob.com
 ```
 
-The three `KERNEL_CORE_*` authentication variables are server-only. Do not
-expose the API key through a `NEXT_PUBLIC_*` variable.
+`KERNEL_CORE_CLIENT_ID`, `KERNEL_CORE_API_KEY`, and
+`KERNEL_CORE_DEFAULT_TENANT_ID` are server-only. Do not expose the API key
+through a `NEXT_PUBLIC_*` variable.
 
 The app now prefixes internal API bases and static icon paths automatically when `NEXT_PUBLIC_APP_BASE_PATH` is set.
 

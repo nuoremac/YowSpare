@@ -1,15 +1,8 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import { LangProvider } from "@/components/i18n/LangProvider";
+import { OfflineStatus } from "@/components/OfflineStatus";
 import { withAppBasePath } from "@/lib/basePath";
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-});
-
 
 export const metadata: Metadata = {
   title: "YowSpare | Offline-first stock spare management",
@@ -49,8 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className={`${inter.variable} min-h-screen bg-background text-foreground antialiased`}>
-        <LangProvider>{children}</LangProvider>
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        <LangProvider>
+          <OfflineStatus />
+          {children}
+        </LangProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `

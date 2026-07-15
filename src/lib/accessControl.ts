@@ -1,4 +1,4 @@
-import type { Organization, User } from "@/lib-tiers";
+import type { Organization, User } from "@/lib";
 
 export type OrganizationAccessContext = {
   authorities?: string[] | null;
@@ -23,8 +23,8 @@ export const hasAuthority = (
   expected: string,
 ) => {
   const accepted = new Set(impliedAuthorities(expected));
-  return (authorities || []).some(
-    (authority) => accepted.has(authorityBase(authority)),
+  return (authorities || []).some((authority) =>
+    accepted.has(authorityBase(authority)),
   );
 };
 
@@ -59,7 +59,8 @@ export const isOrganizationOwner = (
 ) =>
   !!user?.businessActorId &&
   !!organization?.businessActorId &&
-  user.businessActorId.toLowerCase() === organization.businessActorId.toLowerCase();
+  user.businessActorId.toLowerCase() ===
+    String(organization.businessActorId).toLowerCase();
 
 export const hasFullOrganizationAccess = ({
   authorities,

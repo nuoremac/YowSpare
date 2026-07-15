@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  buildKernelUrl,
+  DEFAULT_KERNEL_BASE_URL,
+} from "@/lib/server/kernelUrl";
 
 const DEFAULT_LOCAL_TENANT_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -10,8 +14,9 @@ const isObject = (value: unknown): value is JsonObject =>
 const configuration = () => {
   const baseUrl = (
     process.env.KERNEL_CORE_DEST ||
+    process.env.KERNEL_CORE_API_DEST ||
     process.env.STOCK_API_DEST ||
-    "http://localhost:8080"
+    DEFAULT_KERNEL_BASE_URL
   ).replace(/\/+$/, "");
   const clientId = process.env.KERNEL_CORE_CLIENT_ID;
   const apiKey = process.env.KERNEL_CORE_API_KEY;
@@ -38,6 +43,7 @@ const requestHeaders = (
   const headers = new Headers();
   [
     "accept",
+    "accept-language",
     "authorization",
     "content-type",
     "x-agency-id",
@@ -58,6 +64,11 @@ const requestHeaders = (
 
 const parseBody = async (request: Request) => {
   if (request.method === "GET" || request.method === "HEAD") return undefined;
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    const body = await request.arrayBuffer();
+    return body.byteLength ? body : undefined;
+  }
   const text = await request.text();
   return text ? (JSON.parse(text) as unknown) : undefined;
 };
@@ -72,10 +83,15 @@ const callKernel = async (
   method = "GET",
   body?: unknown,
 ) => {
-  const response = await fetch(new URL(path, baseUrl), {
+  const response = await fetch(buildKernelUrl(baseUrl, path), {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body:
+      body === undefined
+        ? undefined
+        : body instanceof ArrayBuffer
+          ? body
+          : JSON.stringify(body),
     cache: "no-store",
     redirect: "manual",
   });

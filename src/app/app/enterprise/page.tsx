@@ -8,8 +8,8 @@ import {
  FilesService,
  OrganizationsService,
  SettingsService,
+ USER_PLAN,
  UsersService,
- User,
 } from "@/lib";
 import type {
  AppBusinessSettings,
@@ -193,7 +193,7 @@ export default function EnterprisePage() {
  const [planSaving, setPlanSaving] = useState(false);
  const [planSuccess, setPlanSuccess] = useState("");
  const [planError, setPlanError] = useState("");
- const [planValue, setPlanValue] = useState<User.plan | "">("");
+ const [planValue, setPlanValue] = useState("");
 
  const [logoUploading, setLogoUploading] = useState(false);
  const [logoSuccess, setLogoSuccess] = useState("");
@@ -316,9 +316,9 @@ export default function EnterprisePage() {
 
  const planLabel = useMemo(() => {
  if (!planValue) return "—";
- if (planValue === User.plan.FREE_TIER) return t("app.enterprise.plan.freeTier");
- if (planValue === User.plan.FREELANCE) return t("app.enterprise.plan.freelance");
- if (planValue === User.plan.PROFESSIONAL) return t("app.enterprise.plan.professional");
+ if (planValue === USER_PLAN.FREE_TIER) return t("app.enterprise.plan.freeTier");
+ if (planValue === USER_PLAN.FREELANCE) return t("app.enterprise.plan.freelance");
+ if (planValue === USER_PLAN.PROFESSIONAL) return t("app.enterprise.plan.professional");
  return String(planValue);
  }, [planValue, t]);
 
@@ -1339,12 +1339,12 @@ export default function EnterprisePage() {
  <div className="mt-4">
  <select
  value={planValue}
- onChange={(e) => setPlanValue(e.target.value as User.plan)}
+ onChange={(e) => setPlanValue(e.target.value)}
  className="ys-input"
  >
- <option value={User.plan.FREE_TIER}>{t("app.enterprise.plan.freeTier")}</option>
- <option value={User.plan.FREELANCE}>{t("app.enterprise.plan.freelance")}</option>
- <option value={User.plan.PROFESSIONAL}>{t("app.enterprise.plan.professional")}</option>
+ <option value={USER_PLAN.FREE_TIER}>{t("app.enterprise.plan.freeTier")}</option>
+ <option value={USER_PLAN.FREELANCE}>{t("app.enterprise.plan.freelance")}</option>
+ <option value={USER_PLAN.PROFESSIONAL}>{t("app.enterprise.plan.professional")}</option>
  </select>
  </div>
 

@@ -100,28 +100,16 @@ export const getOrganizationLogoBlobUrl = async ({
   if (organizationId) headers["X-Organization-Id"] = organizationId;
   if (agencyId) headers["X-Agency-Id"] = agencyId;
 
-  const endpoints = ["/api/tiers/files"];
-  let blob: Blob | null = null;
-  let lastStatus = 0;
-
-  for (const endpoint of endpoints) {
-    const response = await fetch(withAppBasePath(`${endpoint}/${encodeURIComponent(cleanId)}`), {
-      method: "GET",
-      headers,
-      credentials: "omit",
-    });
-    if (response.ok) {
-      blob = await response.blob();
-      break;
-    }
-    lastStatus = response.status;
+  const response = await fetch(withAppBasePath(`/api/tiers/files/${encodeURIComponent(cleanId)}`), {
+    method: "GET",
+    headers,
+    credentials: "omit",
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch organization logo (${response.status || "unknown"})`);
   }
 
-  if (!blob) {
-    throw new Error(`Failed to fetch organization logo (${lastStatus || "unknown"})`);
-  }
-
-  const objectUrl = URL.createObjectURL(blob);
+  const objectUrl = URL.createObjectURL(await response.blob());
   blobUrlCache.set(cacheKey, objectUrl);
   return objectUrl;
 };

@@ -1,14 +1,12 @@
 export type InvitationDto = {
-    id?: string;
-    organizationId?: string;
-    organizationName?: string;
-    agencyId?: string;
-    email?: string;
-    role?: 'AGENCY_MANAGER' | 'DEPARTMENT_CHIEF' | 'STAFF';
-    token?: string;
-    status?: 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'CANCELLED';
-    invitedBy?: string;
-    expiresAt?: string;
-    acceptedAt?: string;
-    createdAt?: string;
+  id?: string;
+  email?: string;
+  organizationId?: string;
+  organizationName?: string;
+  role?: string;
+  status?: string;
+  token?: string;
+  expiresAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
