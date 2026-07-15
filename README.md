@@ -82,3 +82,12 @@ Example destination:
 
 - Open YowSpare from host app at `/yowspare`.
 - YowSpare routes, static assets, and API proxy calls stay under the same prefix.
+
+## Copyright
+
+Copyright (c) 2026  Prof. Thomas Djotio Ndie.
+All rights reserved.
+
+The notice applies to the original YowSpare work in this repository. Third-party
+dependencies, generated API contracts, KernelCore, and separately licensed components
+retain their respective ownership and licenses. See [COPYRIGHT.md](./COPYRIGHT.md).
