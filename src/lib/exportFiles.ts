@@ -51,7 +51,7 @@ export function printTablePdf({
   <title>${safeTitle}</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 32px; color: #0f172a; font-family: Inter, Arial, sans-serif; }
+    body { margin: 32px; color: #0f172a; font-family: Roboto, "Noto Sans", Arial, sans-serif; }
     h1 { margin: 0; font-size: 24px; line-height: 1.2; }
     .meta { margin-top: 8px; color: #64748b; font-size: 12px; }
     table { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 12px; }

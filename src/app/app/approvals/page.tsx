@@ -181,8 +181,12 @@ const describeFailure = (label: string, reason: unknown): string => {
   return message ? `${label}: ${message}` : label;
 };
 
-const formatAmount = (value: number, locale: string): string =>
-  `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.max(0, value || 0))} XAF`;
+const formatAmount = (value: number, locale: string, currency: string): string =>
+  new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+  }).format(Math.max(0, value || 0));
 
 const localizedStatus = (t: Translate, status?: string): string =>
   t(`app.workflow.status.${(status || "PENDING").toUpperCase()}` as TranslationKey);
@@ -291,7 +295,13 @@ const buildWorkflowRow = (request: WorkflowRequestDto, t: Translate, locale: str
   };
 };
 
-const buildPoRow = (po: PurchaseOrder, backendMode: boolean, t: Translate, locale: string): ApprovalRow => {
+const buildPoRow = (
+  po: PurchaseOrder,
+  backendMode: boolean,
+  t: Translate,
+  locale: string,
+  currency: string,
+): ApprovalRow => {
   const total = computePoTotal(po);
   return {
     key: `PO:${po.id}`,
@@ -305,14 +315,14 @@ const buildPoRow = (po: PurchaseOrder, backendMode: boolean, t: Translate, local
     sourceLabel: backendMode ? t("app.approvals.source.billing") : t("app.approvals.source.localPo"),
     description: t("app.approvals.row.poDescription", {
       lines: po.lines.length,
-      total: formatAmount(total, locale),
+      total: formatAmount(total, locale, currency),
     }),
     detailLines: [
       { label: t("app.approvals.detail.reference"), value: po.id },
       { label: t("app.approvals.detail.supplier"), value: po.supplierLabel || po.supplierId || "-" },
       { label: t("app.approvals.detail.agency"), value: po.agencyId || "-" },
       { label: t("app.approvals.detail.delivery"), value: formatDate(po.expectedAt, locale) },
-      { label: t("app.approvals.detail.total"), value: formatAmount(total, locale) },
+      { label: t("app.approvals.detail.total"), value: formatAmount(total, locale, currency) },
       { label: t("app.approvals.detail.lines"), value: String(po.lines.length) },
       {
         label: t("app.approvals.detail.source"),
@@ -357,7 +367,7 @@ const buildLocalRequestRow = (
 export default function ApprovalsPage() {
   const { t, lang } = useT();
   const locale = lang === "fr" ? "fr-FR" : "en-US";
-  const { activeAgencyId } = useSession();
+  const { activeAgencyId, currency } = useSession();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterKind>("ALL");
   const [localRequests, setLocalRequests] = useState<InternalRequest[]>([]);
@@ -450,14 +460,14 @@ export default function ApprovalsPage() {
         .map((request) => buildWorkflowRow(request, t, locale)),
       ...purchaseOrders
         .filter((po) => po.status === "DRAFT")
-        .map((po) => buildPoRow(po, poBackendMode, t, locale)),
+        .map((po) => buildPoRow(po, poBackendMode, t, locale, currency)),
       ...localRequests
         .filter((request) => request.status === "PENDING")
         .map((request) => buildLocalRequestRow(request, t, locale)),
     ];
 
     return rows.sort((left, right) => right.createdAt.localeCompare(left.createdAt));
-  }, [localRequests, materialRequests, workflowRequests, purchaseOrders, poBackendMode, t, locale]);
+  }, [localRequests, materialRequests, workflowRequests, purchaseOrders, poBackendMode, t, locale, currency]);
 
   const stats = useMemo(
     () => ({

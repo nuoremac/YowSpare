@@ -1680,7 +1680,7 @@ export default function AdminPage() {
  <input
  value={agencyForm.timezone || ""}
  onChange={(e) => setAgencyForm((p) => ({ ...p, timezone: e.target.value }))}
- placeholder="Africa/Douala"
+ placeholder="UTC or Europe/Paris"
  className="ys-input mt-1"
  />
  </div>

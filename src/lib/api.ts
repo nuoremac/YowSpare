@@ -1,4 +1,6 @@
 const AUTH_TOKEN_KEY = "yowspare.authToken";
+const REFRESH_TOKEN_KEY = "yowspare.refreshToken";
+const ACCESS_TOKEN_EXPIRES_AT_KEY = "yowspare.accessTokenExpiresAt";
 const TENANT_ID_KEY = "yowspare.tenantId";
 const ORGANIZATION_ID_KEY = "yowspare.organizationId";
 const AGENCY_ID_KEY = "yowspare.agencyId";
@@ -21,6 +23,23 @@ export const setAuthToken = (token: string | null) =>
   setStorageValue(AUTH_TOKEN_KEY, token);
 
 export const getAuthToken = () => getStorageValue(AUTH_TOKEN_KEY);
+
+export const setRefreshToken = (token: string | null) =>
+  setStorageValue(REFRESH_TOKEN_KEY, token);
+
+export const getRefreshToken = () => getStorageValue(REFRESH_TOKEN_KEY);
+
+export const setAccessTokenExpiresAt = (value: string | null) =>
+  setStorageValue(ACCESS_TOKEN_EXPIRES_AT_KEY, value);
+
+export const getAccessTokenExpiresAt = () =>
+  getStorageValue(ACCESS_TOKEN_EXPIRES_AT_KEY);
+
+export const clearAuthTokens = () => {
+  setAuthToken(null);
+  setRefreshToken(null);
+  setAccessTokenExpiresAt(null);
+};
 
 export const setTenantId = (tenantId: string | null) =>
   setStorageValue(TENANT_ID_KEY, tenantId);

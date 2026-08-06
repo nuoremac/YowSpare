@@ -74,7 +74,7 @@ function formatDate(value?: string) {
   return d.toLocaleString(undefined, { year: "numeric", month: "short", day: "2-digit" });
 }
 
-function formatMoney(value: number, currency = "XAF") {
+function formatMoney(value: number, currency = "USD") {
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
@@ -203,7 +203,7 @@ function getRFQLabels(lang: RFQLang) {
   };
 }
 
-function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName = "", currency = "XAF") {
+function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName = "", currency = "USD") {
   const L = getRFQLabels(lang);
   const win = window.open("", "_blank", "width=1020,height=800");
   if (!win) return;
@@ -243,7 +243,7 @@ function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName =
 <style>
   @page{margin:0;size:A4}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Segoe UI",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
+  body{font-family:Roboto,"Noto Sans",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
 
   /* Header */
   .doc-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:2px solid #000;margin-bottom:0}

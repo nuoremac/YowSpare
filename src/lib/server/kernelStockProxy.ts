@@ -3,8 +3,7 @@ import {
   buildKernelUrl,
   DEFAULT_KERNEL_BASE_URL,
 } from "@/lib/server/kernelUrl";
-
-const DEFAULT_LOCAL_TENANT_ID = "11111111-1111-1111-1111-111111111111";
+import { getKernelFallbackTenantId } from "@/lib/server/kernelTenant";
 
 type JsonObject = Record<string, unknown>;
 
@@ -29,8 +28,7 @@ const configuration = () => {
     apiKey,
     baseUrl,
     clientId,
-    tenantId:
-      process.env.KERNEL_CORE_DEFAULT_TENANT_ID || DEFAULT_LOCAL_TENANT_ID,
+    tenantId: getKernelFallbackTenantId(),
   };
 };
 
@@ -455,7 +453,11 @@ export const proxyStockRequest = async (
             ? legacy.maxStockLevel
             : null,
         unitPrice: Math.max(unitPrice, 0.01),
-        currency: "XAF",
+        currency:
+          typeof legacy.currency === "string" && legacy.currency.trim()
+            ? legacy.currency.trim().toUpperCase()
+            : process.env.KERNEL_CORE_DEFAULT_CURRENCY?.trim().toUpperCase() ||
+              "USD",
         status: "ACTIVE",
       };
     };

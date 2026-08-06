@@ -1,4 +1,13 @@
-import { getAgencyId, getAuthToken, getOrganizationId, getTenantId } from "./api";
+import {
+  getAgencyId,
+  getAuthToken,
+  getOrganizationId,
+  getRefreshToken,
+  getTenantId,
+  setAccessTokenExpiresAt,
+  setAuthToken,
+  setRefreshToken,
+} from "./api";
 
 export type JsonObject = Record<string, unknown>;
 
@@ -28,6 +37,10 @@ export interface User extends JsonObject {
   onboardingStep?: unknown;
   accountType?: string;
   businessType?: string;
+  businessActorStatus?: string;
+  emailVerified?: boolean;
+  mfaEnabled?: boolean;
+  mfaChannel?: string;
 }
 
 export type Organization = JsonObject & {
@@ -41,6 +54,10 @@ export type Organization = JsonObject & {
   legalName?: string;
   service?: string;
   organizationType?: string;
+  governanceStatus?: string;
+  governanceReason?: string;
+  status?: string;
+  isActive?: boolean;
   serviceType?: string;
   email?: string;
   description?: string;
@@ -91,6 +108,9 @@ export type BusinessActor = JsonObject & {
   businessAddress?: string;
   businessProfile?: string;
   currency?: string;
+  governanceStatus?: string;
+  governanceReason?: string;
+  role?: string;
 };
 
 export type BusinessActorRequest = JsonObject & {
@@ -201,7 +221,41 @@ type ApiEnvelope<T> = {
 
 export type AuthPayload = {
   token?: string;
+  refreshToken?: string;
+  expiresInSeconds?: number;
+  refreshExpiresInSeconds?: number;
+  refreshExpiresAt?: string;
   user?: User;
+};
+
+export type LoginContextOrganization = {
+  organizationId?: string;
+  organizationCode?: string;
+  shortName?: string;
+  longName?: string;
+  displayName?: string;
+  legalName?: string;
+};
+
+export type LoginContext = {
+  contextId: string;
+  tenantId: string;
+  userId?: string;
+  actorId?: string;
+  organizations?: LoginContextOrganization[];
+};
+
+export type ContextSelectionChallenge = {
+  nextStep: "SELECT_CONTEXT";
+  selectionToken: string;
+  expiresInSeconds?: number;
+  contexts: LoginContext[];
+};
+
+export type EmailVerificationRequired = {
+  status: "EMAIL_VERIFICATION_REQUIRED";
+  email?: string;
+  emailVerified?: false;
 };
 
 export type MfaLoginChallenge = {
@@ -214,7 +268,44 @@ export type MfaLoginChallenge = {
   organizationId?: string;
 };
 
-export type AuthLoginResult = AuthPayload | MfaLoginChallenge;
+export type AuthLoginResult = AuthPayload | MfaLoginChallenge | ContextSelectionChallenge;
+export type AuthSignupResult = AuthPayload | EmailVerificationRequired;
+
+export type TenantMembership = JsonObject & {
+  tenantId?: string;
+  tenantName?: string;
+  contextId?: string;
+  organizationId?: string;
+  organizationName?: string;
+  roles?: string[];
+};
+
+export type TenantSpace = JsonObject & {
+  tenantId?: string;
+  id?: string;
+  code?: string;
+  name?: string;
+  accessToken?: string;
+  refreshToken?: string;
+};
+
+export type CommercialQuote = JsonObject & {
+  quoteId?: string;
+  planCode?: string;
+  amount?: number;
+  totalAmount?: number;
+  total?: number;
+  currency?: string;
+  billingPeriod?: "MONTHLY" | "YEARLY";
+  expiresAt?: string;
+};
+
+export type CommercialCheckout = JsonObject & {
+  orderId?: string;
+  paymentOrderId?: string;
+  redirectUrl?: string;
+  status?: string;
+};
 
 export type StoredFile = JsonObject & {
   id?: string;
@@ -270,9 +361,57 @@ const createApiError = <T,>(
   return error;
 };
 
+let refreshRequest: Promise<string | null> | null = null;
+
+const refreshAccessToken = async (): Promise<string | null> => {
+  const currentRefreshToken = getRefreshToken();
+  if (!currentRefreshToken) return null;
+  if (refreshRequest) return refreshRequest;
+
+  refreshRequest = (async () => {
+    const headers = new Headers({ "Content-Type": "application/json" });
+    const tenantId = getTenantId();
+    const organizationId = getOrganizationId();
+    if (tenantId) headers.set("X-Tenant-Id", tenantId);
+    if (organizationId) headers.set("X-Organization-Id", organizationId);
+
+    const response = await fetch("/api/auth/refresh", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ refreshToken: currentRefreshToken }),
+      cache: "no-store",
+    });
+    const payload = (await parseResponsePayload(response)) as
+      | ApiEnvelope<{
+          accessToken?: string;
+          refreshToken?: string;
+          accessExpiresInSeconds?: number;
+          refreshExpiresAt?: string;
+        }>
+      | null;
+    if (!response.ok) return null;
+
+    const tokens = unwrap(payload);
+    if (!tokens?.accessToken) return null;
+    setAuthToken(tokens.accessToken);
+    setRefreshToken(tokens.refreshToken || currentRefreshToken);
+    setAccessTokenExpiresAt(
+      tokens.accessExpiresInSeconds
+        ? new Date(Date.now() + tokens.accessExpiresInSeconds * 1000).toISOString()
+        : null,
+    );
+    return tokens.accessToken;
+  })().finally(() => {
+    refreshRequest = null;
+  });
+
+  return refreshRequest;
+};
+
 const request = async <T,>(
   path: string,
   init: RequestInit = {},
+  allowRefresh = true,
 ): Promise<T> => {
   const headers = new Headers(init.headers);
   appendContextHeaders(headers);
@@ -292,6 +431,15 @@ const request = async <T,>(
     headers,
     body,
   });
+
+  if (
+    response.status === 401 &&
+    allowRefresh &&
+    !path.startsWith("/api/auth/") &&
+    (await refreshAccessToken())
+  ) {
+    return request<T>(path, init, false);
+  }
   const payload = (await parseResponsePayload(response)) as ApiEnvelope<T> | T | null;
 
   if (!response.ok) {
@@ -342,11 +490,40 @@ const requireOrganizationId = () => {
 
 export const AuthenticationService = {
   register: (requestBody: unknown) =>
-    requestJson<AuthPayload>("/api/auth/signup", requestBody),
+    requestJson<AuthSignupResult>("/api/auth/signup", requestBody),
   login: (requestBody: unknown) =>
     requestJson<AuthLoginResult>("/api/auth/login", requestBody),
+  selectContext: (requestBody: {
+    selectionToken: string;
+    contextId: string;
+    tenantId?: string;
+    organizationId?: string;
+  }) => requestJson<AuthLoginResult>("/api/auth/select-context", requestBody),
   confirmLoginMfa: (requestBody: unknown) =>
     requestJson<AuthPayload>("/api/auth/login/mfa/confirm", requestBody),
+  confirmEmailVerification: (verificationToken: string) =>
+    requestJson<User>("/api/auth/email-verification/confirm", {
+      verificationToken,
+    }),
+  resendEmailVerification: (principal: string) =>
+    requestJson<JsonObject>("/api/auth/email-verification/resend", { principal }),
+  refresh: (refreshToken: string) =>
+    requestJson<{
+      accessToken?: string;
+      refreshToken?: string;
+      accessExpiresInSeconds?: number;
+      refreshExpiresInSeconds?: number;
+      refreshExpiresAt?: string;
+    }>("/api/auth/refresh", { refreshToken }),
+  logout: (refreshToken?: string | null) =>
+    request<JsonObject>("/api/auth/logout", {
+      method: "POST",
+      body: refreshToken ? JSON.stringify({ refreshToken }) : undefined,
+    }),
+  getMemberships: () =>
+    request<TenantMembership[]>("/api/auth/me/memberships"),
+  createSpace: () =>
+    request<TenantSpace>("/api/auth/me/spaces", { method: "POST" }),
   enableMfa: (requestBody: { channel: string }) =>
     requestJson<{
       deliveryMode?: string;
@@ -363,8 +540,6 @@ export const AuthenticationService = {
 
 export const UsersService = {
   getMe: () => request<User>(kernelPath("/api/users/me")),
-  updateMyPlan: (requestBody: { plan: string }) =>
-    requestJson<User>(kernelPath("/api/users/me/plan"), requestBody, "PUT"),
   updateOnboarding: (requestBody: JsonObject) =>
     requestJson<User>(kernelPath("/api/users/me/onboarding"), requestBody, "PUT"),
   updateIdentityOnboarding: (requestBody: JsonObject) =>
@@ -411,6 +586,47 @@ export const OrganizationsService = {
     request<Organization>(
       kernelPath(
         `/api/organizations/${encodeURIComponent(organizationId)}/transfer/${encodeURIComponent(newOwnerId)}`,
+      ),
+      { method: "POST" },
+    ),
+};
+
+export const CommercialPlansService = {
+  getCatalog: () =>
+    request<JsonObject>(
+      kernelPath("/api/organizations/commercial-subscriptions/catalog"),
+    ),
+  quotePlan: (
+    planCode: string,
+    requestBody: {
+      addOnCodes?: string[];
+      billingPeriod: "MONTHLY" | "YEARLY";
+    },
+  ) =>
+    requestJson<CommercialQuote>(
+      kernelPath(`/api/commercial-plans/${encodeURIComponent(planCode)}/quote`),
+      requestBody,
+    ),
+  checkoutPlan: (
+    planCode: string,
+    requestBody: {
+      organizationId: string;
+      addOnCodes?: string[];
+      billingPeriod: "MONTHLY" | "YEARLY";
+      provider: "MYCOOLPAY" | "STRIPE";
+      method: "MOBILE_MONEY" | "CARD";
+      payerReference: string;
+      idempotencyKey: string;
+    },
+  ) =>
+    requestJson<CommercialCheckout>(
+      kernelPath(`/api/commercial-plans/${encodeURIComponent(planCode)}/checkout`),
+      requestBody,
+    ),
+  refreshOrder: (orderId: string) =>
+    request<CommercialCheckout>(
+      kernelPath(
+        `/api/commercial-plans/orders/${encodeURIComponent(orderId)}/refresh`,
       ),
       { method: "POST" },
     ),

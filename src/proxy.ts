@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-
-const DEFAULT_LOCAL_TENANT_ID = "11111111-1111-1111-1111-111111111111";
+import { getKernelFallbackTenantId } from "@/lib/server/kernelTenant";
 
 export function proxy(request: NextRequest) {
   const clientId = process.env.KERNEL_CORE_CLIENT_ID;
@@ -23,10 +22,7 @@ export function proxy(request: NextRequest) {
   headers.set("X-Client-Id", clientId);
   headers.set("X-Api-Key", apiKey);
   if (!headers.has("X-Tenant-Id")) {
-    headers.set(
-      "X-Tenant-Id",
-      process.env.KERNEL_CORE_DEFAULT_TENANT_ID || DEFAULT_LOCAL_TENANT_ID,
-    );
+    headers.set("X-Tenant-Id", getKernelFallbackTenantId());
   }
 
   return NextResponse.next({ request: { headers } });

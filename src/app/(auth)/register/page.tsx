@@ -1,11 +1,5 @@
-"use client";
-
-import dynamic from "next/dynamic";
-
-const RegisterClient = dynamic(() => import("@/components/RegisterClient"), {
-  ssr: false,
-});
+import KsmAccountGateway from "@/components/KsmAccountGateway";
 
 export default function RegisterPage() {
-  return <RegisterClient />;
+  return <KsmAccountGateway />;
 }

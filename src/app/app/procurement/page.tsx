@@ -132,7 +132,7 @@ function formatDate(value?: string) {
  return d.toLocaleString(undefined, { year: "numeric", month: "short", day: "2-digit" });
 }
 
-function formatMoney(value: number, currency = "XAF") {
+function formatMoney(value: number, currency = "USD") {
  return new Intl.NumberFormat(undefined, {
  style: "currency",
  currency,

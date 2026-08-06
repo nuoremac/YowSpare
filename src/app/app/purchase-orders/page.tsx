@@ -91,7 +91,7 @@ function formatDate(value?: string) {
   return d.toLocaleString(undefined, { year: "numeric", month: "short", day: "2-digit" });
 }
 
-function formatMoney(value: number, currency = "XAF") {
+function formatMoney(value: number, currency = "USD") {
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
@@ -223,7 +223,7 @@ function escHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function printPO(po: PORecord, lang: POLang = "fr", currency = "XAF", tenantName = "") {
+function printPO(po: PORecord, lang: POLang = "fr", currency = "USD", tenantName = "") {
   const L = getPOLabels(lang);
 
   const fmt = (v: number) =>
@@ -258,7 +258,7 @@ function printPO(po: PORecord, lang: POLang = "fr", currency = "XAF", tenantName
 <style>
   @page{margin:0;size:A4}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Segoe UI",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
+  body{font-family:Roboto,"Noto Sans",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
 
   .doc-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:2px solid #000;margin-bottom:0}
   .company-name{font-size:20px;font-weight:800;letter-spacing:-.02em}

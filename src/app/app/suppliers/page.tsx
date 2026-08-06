@@ -40,7 +40,7 @@ const EMPTY_FORM: SupplierForm = {
  notes: "",
 };
 
-function formatMoney(value: number, currency = "XAF") {
+function formatMoney(value: number, currency = "USD") {
  return new Intl.NumberFormat(undefined, {
   style: "currency",
   currency,

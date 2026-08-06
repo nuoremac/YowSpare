@@ -64,7 +64,7 @@ const makeLabel = (
   context.lineWidth = 2;
   context.stroke();
   context.fillStyle = foreground;
-  context.font = "600 28px Inter, sans-serif";
+  context.font = '600 28px Roboto, "Noto Sans", sans-serif';
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(text, 160, 41);

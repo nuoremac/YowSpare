@@ -4,18 +4,19 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
- BusinessActorsService,
- FilesService,
+	 BusinessActorsService,
+	 CommercialPlansService,
+	 FilesService,
  OrganizationsService,
  SettingsService,
  USER_PLAN,
- UsersService,
-} from "@/lib";
+	} from "@/lib";
 import type {
  AppBusinessSettings,
  AppBusinessSettingsRequest,
  BusinessActor,
- BusinessActorRequest,
+	 BusinessActorRequest,
+	 CommercialQuote,
  CreateOrganizationRequest,
  Organization,
 } from "@/lib";
@@ -102,7 +103,7 @@ const defaultSettingsForm: SettingsForm = {
  prefixOfVatInvoiceNumber: "FAC-",
  lowStockAlert: false,
  preventiveMaintenanceAlert: false,
- defaultCurrency: "XAF",
+ defaultCurrency: "USD",
  legalIdentity: "",
  taxIdentifier: "",
  requireSalesOrderApproval: false,
@@ -142,7 +143,7 @@ const settingsToForm = (settings?: AppBusinessSettings | null): SettingsForm => 
  prefixOfVatInvoiceNumber: settings.prefixOfVatInvoiceNumber || "FAC-",
  lowStockAlert: !!settings.lowStockAlert,
  preventiveMaintenanceAlert: !!settings.preventiveMaintenanceAlert,
- defaultCurrency: settings.defaultCurrency || "XAF",
+ defaultCurrency: settings.defaultCurrency || "USD",
  legalIdentity: settings.legalIdentity || "",
  taxIdentifier: settings.taxIdentifier || "",
  requireSalesOrderApproval: !!settings.requireSalesOrderApproval,
@@ -152,8 +153,8 @@ const settingsToForm = (settings?: AppBusinessSettings | null): SettingsForm => 
 
 export default function EnterprisePage() {
  const router = useRouter();
- const { tenant, user, token, setTenant, setUser, setCurrency, logout } = useSession();
- const { t } = useT();
+ const { tenant, user, token, setTenant, setCurrency, logout } = useSession();
+	 const { lang, t } = useT();
  const [org, setOrg] = useState<Organization | null>(tenant || null);
  const [orgDetail, setOrgDetail] = useState<Organization | null>(null);
  const [actor, setActor] = useState<BusinessActor | null>(null);
@@ -192,8 +193,13 @@ export default function EnterprisePage() {
  const [isEditingPlan, setIsEditingPlan] = useState(false);
  const [planSaving, setPlanSaving] = useState(false);
  const [planSuccess, setPlanSuccess] = useState("");
- const [planError, setPlanError] = useState("");
- const [planValue, setPlanValue] = useState("");
+	 const [planError, setPlanError] = useState("");
+	 const [planValue, setPlanValue] = useState("");
+	 const [planQuote, setPlanQuote] = useState<CommercialQuote | null>(null);
+	 const [billingPeriod, setBillingPeriod] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
+	 const [paymentProvider, setPaymentProvider] = useState<"MYCOOLPAY" | "STRIPE">("MYCOOLPAY");
+	 const [paymentMethod, setPaymentMethod] = useState<"MOBILE_MONEY" | "CARD">("MOBILE_MONEY");
+	 const [payerReference, setPayerReference] = useState("");
 
  const [logoUploading, setLogoUploading] = useState(false);
  const [logoSuccess, setLogoSuccess] = useState("");
@@ -309,7 +315,7 @@ export default function EnterprisePage() {
  privateAddress: actor.privateAddress || "",
  businessAddress: actor.businessAddress || "",
  businessProfile: actor.businessProfile || "",
- currency: actor.currency || "XAF",
+ currency: actor.currency || "USD",
  });
  if (actor.currency) setCurrency(actor.currency);
  }, [actor, setCurrency]);
@@ -462,7 +468,7 @@ export default function EnterprisePage() {
  prefixOfVatInvoiceNumber: settingsForm.prefixOfVatInvoiceNumber.trim().toUpperCase(),
  lowStockAlert: settingsForm.lowStockAlert,
  preventiveMaintenanceAlert: settingsForm.preventiveMaintenanceAlert,
- defaultCurrency: settingsForm.defaultCurrency.trim().toUpperCase() || "XAF",
+ defaultCurrency: settingsForm.defaultCurrency.trim().toUpperCase() || "USD",
  legalIdentity: settingsForm.legalIdentity.trim() || undefined,
  taxIdentifier: settingsForm.taxIdentifier.trim() || undefined,
  requireSalesOrderApproval: settingsForm.requireSalesOrderApproval,
@@ -500,7 +506,7 @@ export default function EnterprisePage() {
  privateAddress: actorForm.privateAddress?.trim() || undefined,
  businessAddress: actorForm.businessAddress?.trim() || undefined,
  businessProfile: actorForm.businessProfile?.trim() || undefined,
- currency: actorForm.currency || "XAF",
+ currency: actorForm.currency || "USD",
  };
  const saved = hasActorProfile
  ? await BusinessActorsService.updateProfile(payload)
@@ -521,21 +527,71 @@ export default function EnterprisePage() {
  }
  };
 
- const savePlan = async () => {
- if (!planValue) return;
- setPlanSaving(true);
- setPlanError("");
- setPlanSuccess("");
- try {
- const updated = await UsersService.updateMyPlan({ plan: planValue });
- setUser(updated || user);
- setPlanSuccess(t("app.enterprise.plan.success"));
- setIsEditingPlan(false);
- } catch {
- setPlanError(t("app.enterprise.plan.error"));
- } finally {
- setPlanSaving(false);
- }
+	 const savePlan = async () => {
+	 if (!planValue) return;
+	 if (!orgId) {
+	 setPlanError(lang === "fr" ? "Aucune organisation active." : "No active organization.");
+	 return;
+	 }
+	 if (planValue !== USER_PLAN.PROFESSIONAL) {
+	 setPlanError(
+	 lang === "fr"
+	 ? "Les offres gratuites sont attribuées par le catalogue KernelCore. Ce formulaire traite uniquement les upgrades payants."
+	 : "Free plans are assigned by the KernelCore catalog. This form only processes paid upgrades.",
+	 );
+	 return;
+	 }
+	 setPlanSaving(true);
+	 setPlanError("");
+	 setPlanSuccess("");
+	 try {
+	 if (!planQuote) {
+	 const quote = await CommercialPlansService.quotePlan(planValue, {
+	 addOnCodes: [],
+	 billingPeriod,
+	 });
+	 setPlanQuote(quote);
+	 setPlanSuccess(
+	 lang === "fr"
+	 ? "Devis calculé par KernelCore. Vérifiez le montant avant le paiement."
+	 : "KernelCore calculated the quote. Review it before checkout.",
+	 );
+	 return;
+	 }
+	 if (!payerReference.trim()) {
+	 setPlanError(
+	 lang === "fr"
+	 ? "Indiquez le numéro ou la référence du payeur."
+	 : "Enter the payer phone number or reference.",
+	 );
+	 return;
+	 }
+	 const checkout = await CommercialPlansService.checkoutPlan(planValue, {
+	 organizationId: orgId,
+	 addOnCodes: [],
+	 billingPeriod,
+	 provider: paymentProvider,
+	 method: paymentMethod,
+	 payerReference: payerReference.trim(),
+	 idempotencyKey: crypto.randomUUID(),
+	 });
+	 setPlanSuccess(
+	 lang === "fr"
+	 ? "Paiement initié. L'offre sera activée uniquement après confirmation du fournisseur."
+	 : "Payment initiated. The plan activates only after provider confirmation.",
+	 );
+	 if (checkout.redirectUrl) {
+	 window.location.assign(checkout.redirectUrl);
+	 }
+	 } catch (planRequestError) {
+	 const message =
+	 typeof planRequestError === "object" && planRequestError && "body" in planRequestError
+	 ? (planRequestError as { body?: { message?: string } }).body?.message
+	 : "";
+	 setPlanError(message || t("app.enterprise.plan.error"));
+	 } finally {
+	 setPlanSaving(false);
+	 }
  };
 
  const handleLogoUpload = async (file: File) => {
@@ -1038,7 +1094,7 @@ export default function EnterprisePage() {
  <ul className="mt-3 divide-y divide-border text-sm text-foreground">
  <li className="flex items-center justify-between gap-6 py-2">
  <span className="text-muted-foreground">{t("app.enterprise.settings.currency")}</span>
- <span className="font-medium">{settings.defaultCurrency || "XAF"}</span>
+ <span className="font-medium">{settings.defaultCurrency || "USD"}</span>
  </li>
  <li className="flex items-center justify-between gap-6 py-2">
  <span className="text-muted-foreground">{t("app.enterprise.settings.vatLength")}</span>
@@ -1174,7 +1230,7 @@ export default function EnterprisePage() {
  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 9h1.5a1.5 1.5 0 0 1 0 3H9m0-3v6m0-3h3" strokeLinecap="round"/></svg>
  Currency
  </span>
- <span className="font-medium">{actor?.currency || "XAF"}</span>
+ <span className="font-medium">{actor?.currency || "USD"}</span>
  </li>
  </ul>
  ) : (
@@ -1248,20 +1304,30 @@ export default function EnterprisePage() {
  <label className="text-sm text-muted-foreground">
  Currency
  <select
- value={actorForm.currency || "XAF"}
+ value={actorForm.currency || "USD"}
  onChange={(e) => updateActorField("currency", e.target.value)}
  className="ys-input mt-1"
  >
- <option value="XAF">XAF — CFA Franc (BEAC)</option>
- <option value="XOF">XOF — CFA Franc (BCEAO)</option>
- <option value="EUR">EUR — Euro</option>
  <option value="USD">USD — US Dollar</option>
+ <option value="EUR">EUR — Euro</option>
  <option value="GBP">GBP — British Pound</option>
+ <option value="CAD">CAD — Canadian Dollar</option>
+ <option value="AUD">AUD — Australian Dollar</option>
+ <option value="CHF">CHF — Swiss Franc</option>
+ <option value="JPY">JPY — Japanese Yen</option>
+ <option value="CNY">CNY — Chinese Yuan</option>
+ <option value="INR">INR — Indian Rupee</option>
+ <option value="BRL">BRL — Brazilian Real</option>
+ <option value="MXN">MXN — Mexican Peso</option>
+ <option value="SGD">SGD — Singapore Dollar</option>
+ <option value="AED">AED — UAE Dirham</option>
+ <option value="XAF">XAF — CFA Franc</option>
+ <option value="XOF">XOF — CFA Franc</option>
  <option value="NGN">NGN — Nigerian Naira</option>
  <option value="GHS">GHS — Ghanaian Cedi</option>
  <option value="MAD">MAD — Moroccan Dirham</option>
  <option value="EGP">EGP — Egyptian Pound</option>
- <option value="ZAR">ZAR — South African Rand</option>
+ <option value="ZAR">ZAR — Rand</option>
  </select>
  </label>
  </div>
@@ -1311,8 +1377,9 @@ export default function EnterprisePage() {
  type="button"
  onClick={() => {
  setIsEditingPlan(false);
- setPlanValue(user?.plan || "");
- setPlanError("");
+	 setPlanValue(user?.plan || "");
+	 setPlanQuote(null);
+	 setPlanError("");
  setPlanSuccess("");
  }}
  className="ys-btn-secondary px-3 py-1.5 text-xs"
@@ -1337,25 +1404,90 @@ export default function EnterprisePage() {
  {isEditingPlan && (
  <>
  <div className="mt-4">
- <select
- value={planValue}
- onChange={(e) => setPlanValue(e.target.value)}
- className="ys-input"
+	 <select
+	 value={planValue}
+	 onChange={(e) => {
+	 setPlanValue(e.target.value);
+	 setPlanQuote(null);
+	 setPlanError("");
+	 setPlanSuccess("");
+	 }}
+	 className="ys-input"
  >
  <option value={USER_PLAN.FREE_TIER}>{t("app.enterprise.plan.freeTier")}</option>
  <option value={USER_PLAN.FREELANCE}>{t("app.enterprise.plan.freelance")}</option>
  <option value={USER_PLAN.PROFESSIONAL}>{t("app.enterprise.plan.professional")}</option>
- </select>
- </div>
+	 </select>
+	 </div>
+
+	 {planValue === USER_PLAN.PROFESSIONAL && (
+	 <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+	 <label className="text-xs font-semibold text-muted-foreground">
+	 {lang === "fr" ? "Facturation" : "Billing"}
+	 <select
+	 value={billingPeriod}
+	 onChange={(event) => {
+	 setBillingPeriod(event.target.value as "MONTHLY" | "YEARLY");
+	 setPlanQuote(null);
+	 }}
+	 className="ys-input mt-1"
+	 >
+	 <option value="MONTHLY">{lang === "fr" ? "Mensuelle" : "Monthly"}</option>
+	 <option value="YEARLY">{lang === "fr" ? "Annuelle" : "Yearly"}</option>
+	 </select>
+	 </label>
+	 <label className="text-xs font-semibold text-muted-foreground">
+	 {lang === "fr" ? "Fournisseur" : "Provider"}
+	 <select value={paymentProvider} onChange={(event) => setPaymentProvider(event.target.value as "MYCOOLPAY" | "STRIPE")} className="ys-input mt-1">
+	 <option value="MYCOOLPAY">MyCoolPay</option>
+	 <option value="STRIPE">Stripe</option>
+	 </select>
+	 </label>
+	 <label className="text-xs font-semibold text-muted-foreground">
+	 {lang === "fr" ? "Méthode" : "Method"}
+	 <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as "MOBILE_MONEY" | "CARD")} className="ys-input mt-1">
+	 <option value="MOBILE_MONEY">Mobile Money</option>
+	 <option value="CARD">{lang === "fr" ? "Carte" : "Card"}</option>
+	 </select>
+	 </label>
+	 <label className="text-xs font-semibold text-muted-foreground">
+	 {lang === "fr" ? "Référence du payeur" : "Payer reference"}
+	 <input value={payerReference} onChange={(event) => setPayerReference(event.target.value)} className="ys-input mt-1" placeholder={lang === "fr" ? "Téléphone ou référence" : "Phone or reference"} />
+	 </label>
+	 </div>
+	 )}
+
+	 {planQuote && (
+	 <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-100">
+	 <div className="text-xs font-semibold uppercase text-blue-700 dark:text-blue-300">
+	 {lang === "fr" ? "Devis KernelCore" : "KernelCore quote"}
+	 </div>
+	 <div className="mt-1 text-lg font-semibold">
+	 {Number(planQuote.total ?? planQuote.totalAmount ?? planQuote.amount ?? 0).toLocaleString()} {planQuote.currency || "USD"}
+	 </div>
+	 </div>
+	 )}
 
  <div className="mt-4 flex flex-wrap items-center gap-3">
  <button
  type="button"
  onClick={savePlan}
- disabled={planSaving || !planValue || planValue === (user?.plan || "")}
+	 disabled={
+	 planSaving ||
+	 !planValue ||
+	 (!planQuote && planValue === (user?.plan || ""))
+	 }
  className="ys-btn-primary px-4 py-2 text-sm disabled:opacity-60"
  >
- {planSaving ? t("app.enterprise.plan.saving") : t("app.enterprise.plan.save")}
+	 {planSaving
+	 ? t("app.enterprise.plan.saving")
+	 : planQuote
+	 ? lang === "fr"
+	 ? "Passer au paiement"
+	 : "Proceed to checkout"
+	 : lang === "fr"
+	 ? "Calculer le devis"
+	 : "Calculate quote"}
  </button>
  {planSuccess && <div className="text-sm text-emerald-600">{planSuccess}</div>}
  {planError && <div className="text-sm text-red-600">{planError}</div>}

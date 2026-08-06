@@ -16,6 +16,23 @@ type KernelHeaderOverrides = {
   agencyId?: string | null;
 };
 
+const PUBLIC_AUTH_PATHS = new Set([
+  "sign-up",
+  "signup",
+  "discover-contexts",
+  "select-context",
+  "discover-sign-up-contexts",
+  "email-verification/confirm",
+  "email-verification/resend",
+]);
+
+const PUBLIC_AUTH_HEADER_OVERRIDES: KernelHeaderOverrides = {
+  authorization: null,
+  tenantId: null,
+  organizationId: null,
+  agencyId: null,
+};
+
 type KernelEnvelope<T = unknown> = JsonObject & {
   success?: boolean;
   data?: T;
@@ -25,6 +42,11 @@ type KernelEnvelope<T = unknown> = JsonObject & {
 
 type LoginOrganization = {
   organizationId?: string;
+  organizationCode?: string;
+  shortName?: string;
+  longName?: string;
+  displayName?: string;
+  legalName?: string;
 };
 
 type LoginContext = {
@@ -35,16 +57,19 @@ type LoginContext = {
 
 type DiscoverLoginContextsResponse = {
   selectionToken?: string;
+  expiresInSeconds?: number;
   contexts?: LoginContext[];
 };
 
 type ContextualLoginResponse = {
   selectedTenantId?: string | null;
   selectedOrganizationId?: string | null;
+  session?: LoginSession;
 };
 
 type LoginSession = JsonObject & {
   accessToken?: string;
+  refreshToken?: string;
   sessionToken?: string;
   sharedSession?: {
     token?: string;
@@ -66,6 +91,10 @@ type LoginSession = JsonObject & {
   emailVerified?: boolean;
   phoneVerified?: boolean;
   status?: string;
+  expiresInSeconds?: number;
+  accessExpiresInSeconds?: number;
+  refreshExpiresInSeconds?: number;
+  refreshExpiresAt?: string;
 };
 
 class KernelHttpError extends Error {
@@ -93,15 +122,13 @@ const getKernelConfiguration = () => {
   ).replace(/\/+$/, "");
   const clientId = process.env.KERNEL_CORE_CLIENT_ID;
   const apiKey = process.env.KERNEL_CORE_API_KEY;
-  const defaultTenantId = process.env.KERNEL_CORE_DEFAULT_TENANT_ID?.trim();
-
   if (!clientId || !apiKey) {
     throw new Error(
       "KERNEL_CORE_CLIENT_ID and KERNEL_CORE_API_KEY must be configured on the Next.js server.",
     );
   }
 
-  return { apiKey, baseUrl, clientId, defaultTenantId };
+  return { apiKey, baseUrl, clientId };
 };
 
 const buildKernelHeaders = (
@@ -130,11 +157,21 @@ const buildKernelHeaders = (
   headers.set("X-Api-Key", apiKey);
 
   const authorization =
-    overrides.authorization ?? request.headers.get("authorization");
-  const tenantId = overrides.tenantId ?? request.headers.get("x-tenant-id");
+    overrides.authorization !== undefined
+      ? overrides.authorization
+      : request.headers.get("authorization");
+  const tenantId =
+    overrides.tenantId !== undefined
+      ? overrides.tenantId
+      : request.headers.get("x-tenant-id");
   const organizationId =
-    overrides.organizationId ?? request.headers.get("x-organization-id");
-  const agencyId = overrides.agencyId ?? request.headers.get("x-agency-id");
+    overrides.organizationId !== undefined
+      ? overrides.organizationId
+      : request.headers.get("x-organization-id");
+  const agencyId =
+    overrides.agencyId !== undefined
+      ? overrides.agencyId
+      : request.headers.get("x-agency-id");
 
   if (authorization) headers.set("Authorization", authorization);
   if (tenantId) headers.set("X-Tenant-Id", tenantId);
@@ -232,18 +269,12 @@ const toLegacyAuthPayload = (
   context?: Pick<ContextualLoginResponse, "selectedTenantId" | "selectedOrganizationId">,
 ) => ({
   token: tokenFromSession(session),
+  refreshToken: session.refreshToken,
+  expiresInSeconds: session.expiresInSeconds || session.accessExpiresInSeconds,
+  refreshExpiresInSeconds: session.refreshExpiresInSeconds,
+  refreshExpiresAt: session.refreshExpiresAt,
   user: toLegacyUser(session, context),
 });
-
-const firstLoginContext = (data: DiscoverLoginContextsResponse) => {
-  const context = data.contexts?.[0];
-  if (!context?.contextId || !context.tenantId) return null;
-  return {
-    contextId: context.contextId,
-    tenantId: context.tenantId,
-    organizationId: context.organizations?.[0]?.organizationId,
-  };
-};
 
 const isMfaRequiredPayload = (value: unknown): value is JsonObject =>
   isJsonObject(value) &&
@@ -275,24 +306,10 @@ const handleSignup = async (request: Request) => {
     );
   }
 
-  const { defaultTenantId } = getKernelConfiguration();
   const usesDiscoveredContext = Boolean(signUpSelectionToken && contextId);
-  if (!usesDiscoveredContext && !defaultTenantId) {
-    return Response.json(
-      {
-        success: false,
-        data: null,
-        message:
-          "KERNEL_CORE_DEFAULT_TENANT_ID must be configured for first-account signup.",
-        errorCode: "KERNEL_TENANT_CONFIG_ERROR",
-      },
-      { status: 502 },
-    );
-  }
-
   const signupContext = usesDiscoveredContext
     ? { signUpSelectionToken, contextId }
-    : { tenantId: defaultTenantId };
+    : {};
   const response = await callKernelJson<LoginSession>(
     request,
     "/api/auth/sign-up",
@@ -304,14 +321,22 @@ const handleSignup = async (request: Request) => {
       email,
       password: typeof body.password === "string" ? body.password : undefined,
       accountType: "BUSINESS",
-      businessType: "FREELANCE",
+      businessType:
+        typeof body.businessType === "string" ? body.businessType : undefined,
       onboardingData: company ? { businessName: company } : undefined,
     },
-    { tenantId: usesDiscoveredContext ? null : defaultTenantId },
+    PUBLIC_AUTH_HEADER_OVERRIDES,
   );
   const session = isJsonObject(response.payload.data)
     ? (response.payload.data as LoginSession)
     : {};
+
+  if (
+    session.status === "EMAIL_VERIFICATION_REQUIRED" ||
+    (session.emailVerified === false && !tokenFromSession(session))
+  ) {
+    return Response.json(response.payload, { status: response.status });
+  }
 
   return Response.json(
     {
@@ -339,12 +364,15 @@ const handleLogin = async (request: Request) => {
       principal,
       password,
     },
+    PUBLIC_AUTH_HEADER_OVERRIDES,
   );
   const discoverData = isJsonObject(discover.payload.data)
     ? (discover.payload.data as DiscoverLoginContextsResponse)
     : {};
-  const selectedContext = firstLoginContext(discoverData);
-  if (!discoverData.selectionToken || !selectedContext) {
+  const contexts = (discoverData.contexts || []).filter(
+    (context) => context.contextId && context.tenantId,
+  );
+  if (!discoverData.selectionToken || contexts.length === 0) {
     return Response.json(
       {
         success: false,
@@ -356,47 +384,86 @@ const handleLogin = async (request: Request) => {
     );
   }
 
-  const login = await callKernelJson<LoginSession | JsonObject>(
-    request,
-    "/api/auth/login",
+  return Response.json(
     {
-      principal,
-      password,
+      ...discover.payload,
+      data: {
+        nextStep: "SELECT_CONTEXT",
+        selectionToken: discoverData.selectionToken,
+        expiresInSeconds: discoverData.expiresInSeconds,
+        contexts,
+      },
     },
-    {
-      tenantId: selectedContext.tenantId,
-      organizationId: selectedContext.organizationId,
-    },
+    { status: discover.status },
   );
+};
 
-  if (isMfaRequiredPayload(login.payload.data)) {
+const handleSelectContext = async (request: Request) => {
+  const body = await parseJsonBody(request);
+  const selectionToken =
+    typeof body.selectionToken === "string" ? body.selectionToken : "";
+  const contextId = typeof body.contextId === "string" ? body.contextId : "";
+  const organizationId =
+    typeof body.organizationId === "string" && body.organizationId.trim()
+      ? body.organizationId.trim()
+      : undefined;
+
+  if (!selectionToken || !contextId) {
     return Response.json(
       {
-        ...login.payload,
+        success: false,
+        data: null,
+        message: "A login context must be selected.",
+        errorCode: "LOGIN_CONTEXT_REQUIRED",
+      },
+      { status: 400 },
+    );
+  }
+
+  const response = await callKernelJson<ContextualLoginResponse | JsonObject>(
+    request,
+    "/api/auth/select-context",
+    { selectionToken, contextId, organizationId },
+    PUBLIC_AUTH_HEADER_OVERRIDES,
+  );
+  const data = isJsonObject(response.payload.data)
+    ? (response.payload.data as ContextualLoginResponse & JsonObject)
+    : {};
+  const selectedTenantId =
+    typeof data.selectedTenantId === "string"
+      ? data.selectedTenantId
+      : typeof body.tenantId === "string"
+        ? body.tenantId
+        : null;
+  const selectedOrganizationId =
+    typeof data.selectedOrganizationId === "string"
+      ? data.selectedOrganizationId
+      : organizationId || null;
+  const candidateSession = isJsonObject(data.session) ? data.session : data;
+
+  if (isMfaRequiredPayload(candidateSession)) {
+    return Response.json(
+      {
+        ...response.payload,
         data: {
-          ...login.payload.data,
-          tenantId: selectedContext.tenantId,
-          organizationId: selectedContext.organizationId,
+          ...candidateSession,
+          tenantId: selectedTenantId,
+          organizationId: selectedOrganizationId,
         },
       },
       { status: 202 },
     );
   }
 
-  const session = isJsonObject(login.payload.data)
-    ? (login.payload.data as LoginSession)
-    : {};
-  const loginContext = {
-    selectedTenantId: selectedContext.tenantId,
-    selectedOrganizationId: selectedContext.organizationId,
-  };
-
   return Response.json(
     {
-      ...login.payload,
-      data: toLegacyAuthPayload(session, loginContext),
+      ...response.payload,
+      data: toLegacyAuthPayload(candidateSession as LoginSession, {
+        selectedTenantId,
+        selectedOrganizationId,
+      }),
     },
-    { status: login.status },
+    { status: response.status },
   );
 };
 
@@ -469,7 +536,12 @@ const proxyAuthRequest = async (request: Request, pathSegments: string[]) => {
       : await request.arrayBuffer();
   const upstreamResponse = await fetch(upstreamUrl, {
     method,
-    headers: buildKernelHeaders(request),
+    headers: buildKernelHeaders(
+      request,
+      PUBLIC_AUTH_PATHS.has(pathSegments.join("/"))
+        ? PUBLIC_AUTH_HEADER_OVERRIDES
+        : {},
+    ),
     body,
     cache: "no-store",
     redirect: "manual",
@@ -546,6 +618,10 @@ const handler = async (request: Request, context: RouteContext) => {
 
     if (request.method === "POST" && authPath === "login") {
       return await handleLogin(request);
+    }
+
+    if (request.method === "POST" && authPath === "select-context") {
+      return await handleSelectContext(request);
     }
 
     if (request.method === "POST" && authPath === "login/mfa/confirm") {

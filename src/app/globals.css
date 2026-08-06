@@ -76,7 +76,7 @@
 
 :root {
   --radius: 0.5rem;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-roboto), "Roboto", "Noto Sans", Arial, sans-serif;
 
   --background: oklch(0.98 0.005 240);
   --foreground: oklch(0.20 0.03 245);

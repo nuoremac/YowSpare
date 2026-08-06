@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, startTransition } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AgenciesService, AuthenticationService, OrganizationsService, UsersService } from "@/lib";
 import type { Organization } from "@/lib";
@@ -164,8 +165,8 @@ export default function AcceptInvitationClient() {
           {/* Right panel */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-center gap-2 text-center">
-              <div className="h-9 w-9 overflow-hidden rounded-xl shadow-sm border border-slate-200/50 dark:border-slate-700/50">
-                <img src={withAppBasePath("/icons/yowspareicon.png")} alt="YowSpare icon" className="h-full w-full object-cover" />
+              <div className="h-9 w-9 overflow-hidden rounded-full border border-slate-200/50 shadow-sm dark:border-slate-700/50">
+                <Image src={withAppBasePath("/icons/yowspare-pwa-v5-192.png")} alt="YowSpare icon" width={36} height={36} className="h-full w-full rounded-full object-cover" />
               </div>
               <div className="text-sm font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 YowSpare

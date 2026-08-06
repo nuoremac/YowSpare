@@ -3,8 +3,7 @@ import {
   buildKernelUrl,
   DEFAULT_KERNEL_BASE_URL,
 } from "@/lib/server/kernelUrl";
-
-const DEFAULT_LOCAL_TENANT_ID = "11111111-1111-1111-1111-111111111111";
+import { getKernelFallbackTenantId } from "@/lib/server/kernelTenant";
 
 type JsonObject = Record<string, unknown>;
 
@@ -34,8 +33,7 @@ const getKernelConfiguration = () => {
   ).replace(/\/+$/, "");
   const clientId = process.env.KERNEL_CORE_CLIENT_ID;
   const apiKey = process.env.KERNEL_CORE_API_KEY;
-  const tenantId =
-    process.env.KERNEL_CORE_DEFAULT_TENANT_ID || DEFAULT_LOCAL_TENANT_ID;
+  const tenantId = getKernelFallbackTenantId();
 
   if (!clientId || !apiKey) {
     throw new Error(

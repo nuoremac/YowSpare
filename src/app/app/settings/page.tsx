@@ -9,8 +9,30 @@ import { setTheme } from "@/lib/theme";
 
 type ThemeMode = "light" | "dark" | "system";
 type DateFormat = "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
-type NumberFormat = "fr-FR" | "en-US";
-type CurrencyCode = "XAF" | "EUR" | "USD";
+type NumberFormat =
+ | "fr-FR"
+ | "en-US"
+ | "en-GB"
+ | "en-CA"
+ | "en-AU"
+ | "de-CH"
+ | "ja-JP"
+ | "zh-CN"
+ | "en-IN"
+ | "pt-BR";
+type CurrencyCode =
+ | "USD"
+ | "EUR"
+ | "GBP"
+ | "CAD"
+ | "AUD"
+ | "CHF"
+ | "JPY"
+ | "CNY"
+ | "INR"
+ | "BRL"
+ | "XAF"
+ | "XOF";
 type TableDensity = "compact" | "comfortable";
 
 type UserSettings = {
@@ -46,10 +68,10 @@ function defaultSettings(lang: "fr" | "en"): UserSettings {
  return {
  interfaceLanguage: lang,
  theme: "system",
- timezone: "Africa/Douala",
+ timezone: "UTC",
  dateFormat: "DD/MM/YYYY",
  numberFormat: "fr-FR",
- currency: "XAF",
+ currency: lang === "fr" ? "EUR" : "USD",
  defaultAgencyId: "",
  tableDensity: "comfortable",
  pageSize: 25,
@@ -121,9 +143,10 @@ export default function SettingsPage() {
 
  const timezoneOptions = useMemo(() => {
  const current = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
- return Array.from(
- new Set([current, "Africa/Douala", "Africa/Abidjan", "Africa/Lagos", "Europe/Paris", "Europe/London", "UTC"])
- );
+ const intl = Intl as typeof Intl & {
+ supportedValuesOf?: (key: "timeZone") => string[];
+ };
+ return Array.from(new Set([current, "UTC", ...(intl.supportedValuesOf?.("timeZone") ?? [])]));
  }, []);
 
  useEffect(() => {
@@ -307,9 +330,18 @@ export default function SettingsPage() {
  );
  }}
  >
- <option value="fr-FR|XAF">fr-FR / XAF</option>
  <option value="fr-FR|EUR">fr-FR / EUR</option>
  <option value="en-US|USD">en-US / USD</option>
+ <option value="en-GB|GBP">en-GB / GBP</option>
+ <option value="en-CA|CAD">en-CA / CAD</option>
+ <option value="en-AU|AUD">en-AU / AUD</option>
+ <option value="de-CH|CHF">de-CH / CHF</option>
+ <option value="ja-JP|JPY">ja-JP / JPY</option>
+ <option value="zh-CN|CNY">zh-CN / CNY</option>
+ <option value="en-IN|INR">en-IN / INR</option>
+ <option value="pt-BR|BRL">pt-BR / BRL</option>
+ <option value="fr-FR|XAF">fr-FR / XAF</option>
+ <option value="fr-FR|XOF">fr-FR / XOF</option>
  </select>
  </label>
  </div>
@@ -524,8 +556,8 @@ export default function SettingsPage() {
  <Link href="/contact" className="text-primary hover:underline">
  {fr ? "Contacter le support" : "Contact support"}
  </Link>
- <a href="mailto:support@yowspare.com" className="text-primary hover:underline">
- support@yowspare.com
+ <a href="mailto:tdjotio@gmail.com" className="text-primary hover:underline">
+ tdjotio@gmail.com
  </a>
  </div>
  </div>

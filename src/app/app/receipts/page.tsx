@@ -268,7 +268,7 @@ function printGRN(receipt: ReceiptRecord, lang: GRNLang = "fr", tenantName = "")
 <style>
   @page{margin:0;size:A4}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Segoe UI",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
+  body{font-family:Roboto,"Noto Sans",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
 
   .doc-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:2px solid #000}
   .company-name{font-size:20px;font-weight:800;letter-spacing:-.02em}

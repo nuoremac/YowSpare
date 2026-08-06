@@ -11,8 +11,24 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#ffffff",
     theme_color: "#ffffff",
     icons: [
-      { src: withAppBasePath("/icons/image copy.png"), sizes: "192x192", type: "image/png" },
-      { src: withAppBasePath("/icons/image.png"), sizes: "512x512", type: "image/png" }
-    ]
+      {
+        src: withAppBasePath("/icons/yowspare-pwa-v5-192.png"),
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: withAppBasePath("/icons/yowspare-pwa-v5-512.png"),
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: withAppBasePath("/icons/yowspare-pwa-maskable-v5-512.png"),
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
   };
 }

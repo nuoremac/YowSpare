@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import type { ReactElement } from "react";
 import { useT } from "@/components/i18n/useT";
+import type { TranslationKey } from "@/components/i18n/translation";
 import {
   moduleKeys,
   modules,
@@ -82,14 +83,16 @@ export default function Nav() {
   }, [activeModule, visibleModules]);
 
   const sectionLinks = currentSection?.links || [];
-  const moduleLabel = currentSection ? t(currentSection.nameKey as any) : "Navigation";
+  const moduleLabel = currentSection
+    ? t(currentSection.nameKey as TranslationKey)
+    : "Navigation";
 
   return (
     <nav className="flex h-full overflow-hidden">
       <div className="flex w-[60px] shrink-0 flex-col items-center border-r border-border bg-card py-3">
         {visibleModules.map((module) => {
           const isActiveModule = module.key === currentSection?.key;
-          const label = t(module.nameKey as any);
+          const label = t(module.nameKey as TranslationKey);
           const Icon = module.icon;
           return (
             <button
@@ -128,7 +131,7 @@ export default function Nav() {
                 >
                   <Icon className="h-5 w-5" />
                 </span>
-                <span>{t(link.titleKey as any)}</span>
+                <span>{t(link.titleKey as TranslationKey)}</span>
               </Link>
             );
           })}
@@ -137,8 +140,8 @@ export default function Nav() {
         <div className="mt-auto border-t border-border px-1.5 pt-3">
           <button
             type="button"
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               router.push("/");
             }}
             className="flex w-full items-center gap-3 rounded-r-full rounded-l-none px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
@@ -152,7 +155,7 @@ export default function Nav() {
                 <path d="M15 12H3m0 0 3-3m-3 3 3 3" strokeLinecap="round" />
               </svg>
             </span>
-            <span>{t("nav.logout" as any)}</span>
+            <span>{t("nav.logout")}</span>
           </button>
         </div>
       </div>

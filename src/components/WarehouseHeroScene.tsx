@@ -24,30 +24,6 @@ const addBox = (
   return mesh;
 };
 
-const createRackLabel = (text: string) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
-  const context = canvas.getContext("2d");
-  if (!context) return null;
-
-  context.fillStyle = "#2563eb";
-  context.fillRect(18, 28, 220, 72);
-  context.fillStyle = "#ffffff";
-  context.font = "700 48px Arial";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(text, 128, 65);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }),
-  );
-  sprite.scale.set(1.55, 0.78, 1);
-  return sprite;
-};
-
 const disposeScene = (scene: THREE.Scene) => {
   scene.traverse((object) => {
     if (!(object instanceof THREE.Mesh || object instanceof THREE.Sprite)) return;
@@ -77,9 +53,9 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
     }
 
     const scene = new THREE.Scene();
-    const sceneColor = new THREE.Color("#e8edf2");
+    const sceneColor = new THREE.Color("#f8fafc");
     scene.background = sceneColor;
-    scene.fog = new THREE.Fog(sceneColor, 16, 31);
+    scene.fog = new THREE.Fog(sceneColor, 24, 46);
 
     const camera = new THREE.PerspectiveCamera(38, 4 / 3, 0.1, 60);
     camera.position.set(10.8, 7.8, 12.5);
@@ -113,7 +89,7 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
     controls.autoRotate = !reducedMotion.matches;
     controls.autoRotateSpeed = 0.55;
 
-    const hemisphereLight = new THREE.HemisphereLight("#f8fbff", "#708090", 2.25);
+    const hemisphereLight = new THREE.HemisphereLight("#ffffff", "#dbe5ef", 2.45);
     scene.add(hemisphereLight);
 
     const keyLight = new THREE.DirectionalLight("#ffffff", 3.2);
@@ -131,7 +107,7 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
     scene.add(fillLight);
 
     const floorMaterial = new THREE.MeshStandardMaterial({
-      color: "#d9e0e6",
+      color: "#f1f5f9",
       roughness: 0.88,
       metalness: 0.03,
     });
@@ -140,11 +116,11 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(24, 24, "#8291a3", "#b8c1cc");
+    const grid = new THREE.GridHelper(24, 24, "#94a3b8", "#d8dee6");
     grid.position.y = 0.012;
     const gridMaterial = grid.material as THREE.Material;
     gridMaterial.transparent = true;
-    gridMaterial.opacity = 0.34;
+    gridMaterial.opacity = 0.28;
     scene.add(grid);
 
     const metalMaterial = new THREE.MeshStandardMaterial({
@@ -204,12 +180,6 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
           );
         });
       });
-
-      const labelSprite = createRackLabel(`R${String.fromCharCode(65 + rackIndex)}`);
-      if (labelSprite) {
-        labelSprite.position.set(0, 4.25, 0);
-        rack.add(labelSprite);
-      }
     });
 
     const palletMaterial = new THREE.MeshStandardMaterial({
@@ -319,7 +289,7 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
   return (
     <div
       ref={hostRef}
-      className="relative aspect-[4/3] min-h-[280px] w-full overflow-hidden bg-slate-100 dark:bg-slate-900"
+      className="absolute inset-0 h-full w-full overflow-hidden bg-white"
     >
       <Image
         src={withAppBasePath("/icons/yowspare_3d_hero.png")}

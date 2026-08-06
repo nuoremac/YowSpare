@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import Nav from "./Nav";
 import { useSession } from "@/store/session";
@@ -21,6 +22,7 @@ import {
 } from "@/lib/organizationLogo";
 import { splitPersonName } from "@/lib/personName";
 import { imageFileUrl, userProfilePhotoFileId } from "@/lib/imageFiles";
+import { withAppBasePath } from "@/lib/basePath";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
  const router = useRouter();
@@ -263,7 +265,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
  <path d="M5 7h14M5 12h14M5 17h9" strokeLinecap="round" />
  </svg>
  </button>
- <div className="mr-6 text-lg font-semibold tracking-tight text-foreground">YowSpare</div>
+ <div className="mr-6 flex shrink-0 items-center gap-2">
+ <Image
+ src={withAppBasePath("/icons/yowspare-pwa-v5-192.png")}
+ alt=""
+ width={32}
+ height={32}
+ className="h-8 w-8 rounded-full border border-border object-cover"
+ />
+ <span className="hidden text-lg font-semibold tracking-tight text-foreground sm:inline">YowSpare</span>
+ </div>
  <div className="relative flex-1 max-w-2xl">
  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">

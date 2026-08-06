@@ -9,8 +9,7 @@ export default function LogoutPage() {
   const { logout } = useSession();
 
   useEffect(() => {
-    logout();
-    router.replace("/");
+    void logout().finally(() => router.replace("/"));
   }, [logout, router]);
 
   return null;

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AgenciesService,
   AuthenticationService,
@@ -10,7 +11,15 @@ import {
   OrganizationsService,
   UsersService,
 } from "@/lib";
-import type { AuthLoginResult, AuthPayload, MfaLoginChallenge, Organization, User } from "@/lib";
+import type {
+  AuthLoginResult,
+  AuthPayload,
+  ContextSelectionChallenge,
+  LoginContext,
+  MfaLoginChallenge,
+  Organization,
+  User,
+} from "@/lib";
 import { useSession } from "@/store/session";
 import { useT } from "@/components/i18n/useT";
 import { setOrganizationId, setTenantId } from "@/lib/api";
@@ -19,10 +28,11 @@ import { splitPersonName } from "@/lib/personName";
 
 export default function SignInClient() {
   const router = useRouter();
-  const { setTenant, setUser, setRoles, setActiveAgencyId, setToken } = useSession();
-  const { t } = useT();
+  const searchParams = useSearchParams();
+  const { setTenant, setUser, setRoles, setActiveAgencyId, setAuthSession } = useSession();
+  const { lang, t } = useT();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(searchParams.get("email") || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -39,6 +49,8 @@ export default function SignInClient() {
 
   const [pendingMfa, setPendingMfa] = useState<PendingMfaStep | null>(null);
   const [mfaCode, setMfaCode] = useState("");
+  const [pendingContext, setPendingContext] = useState<ContextSelectionChallenge | null>(null);
+  const [selectedContext, setSelectedContext] = useState("");
 
   const getErrorMessage = (err: unknown) => {
     if (typeof err === "object" && err && "body" in err) {
@@ -55,6 +67,44 @@ export default function SignInClient() {
     const candidate = value as Partial<MfaLoginChallenge>;
     return candidate.nextStep === "CONFIRM_MFA" && typeof candidate.mfaToken === "string";
   };
+
+  const isContextChallenge = (
+    value: AuthLoginResult,
+  ): value is ContextSelectionChallenge => {
+    const candidate = value as Partial<ContextSelectionChallenge>;
+    return (
+      candidate.nextStep === "SELECT_CONTEXT" &&
+      typeof candidate.selectionToken === "string" &&
+      Array.isArray(candidate.contexts)
+    );
+  };
+
+  const contextOptions = (contexts: LoginContext[]) =>
+    contexts.flatMap((context) => {
+      const organizations = context.organizations || [];
+      if (organizations.length === 0) {
+        return [
+          {
+            value: `${context.contextId}::`,
+            context,
+            organizationId: undefined,
+            label: `Workspace ${context.tenantId.slice(0, 8)}`,
+          },
+        ];
+      }
+      return organizations.map((organization) => ({
+        value: `${context.contextId}::${organization.organizationId || ""}`,
+        context,
+        organizationId: organization.organizationId,
+        label:
+          organization.displayName ||
+          organization.shortName ||
+          organization.longName ||
+          organization.legalName ||
+          organization.organizationCode ||
+          `Workspace ${context.tenantId.slice(0, 8)}`,
+      }));
+    });
 
   const isPrivilegedAuthority = (authority: string) => {
     const normalized = authority.trim().toUpperCase();
@@ -107,7 +157,7 @@ export default function SignInClient() {
         setAuthError(t("auth.error.invalidPassword"));
         return;
       }
-      setToken(res.token);
+      setAuthSession(res);
 
       const baseUser = res.user || (await UsersService.getMe());
       setTenantId(baseUser.tenantId || null);
@@ -137,6 +187,15 @@ export default function SignInClient() {
       setUser(me);
       setRoles(me?.roles || []);
 
+      const businessActorStatus = String(me.businessActorStatus || "").toUpperCase();
+      if (businessActorStatus && businessActorStatus !== "APPROVED") {
+        setTenant(null);
+        setActiveAgencyId(null);
+        setOrganizationId(null);
+        router.push("/onboarding");
+        return;
+      }
+
       // For employees, `/organizations/my` can be empty/forbidden because it returns only organizations you OWN.
       // Prefer the organizationId attached to the user profile, and fetch the organization details from there.
       let orgId = me?.organizationId || null;
@@ -151,37 +210,41 @@ export default function SignInClient() {
         }
       } else {
         // Owner/admin fallback (legacy behavior).
-        const orgs = await OrganizationsService.getMyOrganizations();
+        const orgs = await OrganizationsService.getMyOrganizations().catch(() => []);
         org = orgs?.[0] || null;
         orgId = org?.id || null;
         setOrganizationId(orgId);
       }
 
       if (!orgId) {
-        setAuthError(t("auth.error.noOrganization"));
         setTenant(null);
         setActiveAgencyId(null);
-        setRoles([]);
-        setUser(null);
-        setToken(null);
-        setTenantId(null);
         setOrganizationId(null);
+        router.push("/onboarding");
         return;
       }
 
       setTenant(org);
 
-      const agencies = await AgenciesService.getAgencies();
+      const organizationStatus = String(
+        org?.governanceStatus || org?.status || "",
+      ).toUpperCase();
+      if (
+        organizationStatus.includes("PENDING") ||
+        organizationStatus === "REJECTED" ||
+        organizationStatus === "SUSPENDED" ||
+        organizationStatus === "BLOCKED"
+      ) {
+        setActiveAgencyId(null);
+        router.push("/onboarding");
+        return;
+      }
+
+      const agencies = await AgenciesService.getAgencies().catch(() => []);
       const primaryAgencyId = agencies?.[0]?.id || null;
       if (!primaryAgencyId) {
-        setAuthError(t("auth.error.noAgency"));
-        setTenant(null);
         setActiveAgencyId(null);
-        setRoles([]);
-        setUser(null);
-        setToken(null);
-        setTenantId(null);
-        setOrganizationId(null);
+        router.push("/onboarding");
         return;
       }
       setActiveAgencyId(primaryAgencyId);
@@ -192,6 +255,20 @@ export default function SignInClient() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleAuthResult(result: AuthLoginResult) {
+    if (isContextChallenge(result)) {
+      setPendingContext(result);
+      setSelectedContext("");
+      return;
+    }
+    if (isMfaChallenge(result)) {
+      setPendingMfa({ kind: "login", ...result });
+      setMfaCode(result.codePreview || "");
+      return;
+    }
+    await completeLogin(result);
   }
 
   async function handleLogin() {
@@ -208,14 +285,33 @@ export default function SignInClient() {
         password: password.trim(),
       });
 
-      if (isMfaChallenge(res)) {
-        setPendingMfa({ kind: "login", ...res });
-        setMfaCode(res.codePreview || "");
-        return;
-      }
-
-      await completeLogin(res);
+      await handleAuthResult(res);
     } catch (err: unknown) {
+      setAuthError(getErrorMessage(err) || t("auth.error.invalidPassword"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSelectContext() {
+    if (!pendingContext || !selectedContext) return;
+    const option = contextOptions(pendingContext.contexts).find(
+      (candidate) => candidate.value === selectedContext,
+    );
+    if (!option) return;
+
+    setLoading(true);
+    setAuthError("");
+    try {
+      const result = await AuthenticationService.selectContext({
+        selectionToken: pendingContext.selectionToken,
+        contextId: option.context.contextId,
+        tenantId: option.context.tenantId,
+        organizationId: option.organizationId,
+      });
+      setPendingContext(null);
+      await handleAuthResult(result);
+    } catch (err) {
       setAuthError(getErrorMessage(err) || t("auth.error.invalidPassword"));
     } finally {
       setLoading(false);
@@ -255,12 +351,7 @@ export default function SignInClient() {
         email: email.trim().toLowerCase(),
         password: password.trim(),
       });
-      if (isMfaChallenge(nextLogin)) {
-        setPendingMfa({ kind: "login", ...nextLogin });
-        setMfaCode(nextLogin.codePreview || "");
-        return;
-      }
-      await completeLogin(nextLogin);
+      await handleAuthResult(nextLogin);
     } catch (err: unknown) {
       setAuthError(getErrorMessage(err) || t("auth.error.invalidPassword"));
     } finally {
@@ -299,15 +390,54 @@ export default function SignInClient() {
           </div>
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-center gap-2 text-center">
-              <div className="h-9 w-9 overflow-hidden rounded-xl shadow-sm border border-slate-200/50 dark:border-slate-700/50">
-                <img src={withAppBasePath("/icons/yowspareicon.png")} alt="YowSpare icon" className="h-full w-full object-cover" />
+              <div className="h-9 w-9 overflow-hidden rounded-full border border-slate-200/50 shadow-sm dark:border-slate-700/50">
+                <Image src={withAppBasePath("/icons/yowspare-pwa-v5-192.png")} alt="YowSpare icon" width={36} height={36} className="h-full w-full rounded-full object-cover" />
               </div>
               <div className="text-sm font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 YowSpare
               </div>
             </div>
 
-            {pendingMfa ? (
+            {pendingContext ? (
+              <>
+                <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 dark:border-blue-900 dark:bg-blue-950/40">
+                  <p className="text-sm font-semibold text-blue-950 dark:text-blue-100">
+                    {lang === "fr" ? "Choisissez votre espace" : "Choose your workspace"}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-blue-800 dark:text-blue-200">
+                    {lang === "fr"
+                      ? "Ce compte peut accéder à plusieurs contextes. Le choix détermine le tenant et l'organisation de cette session."
+                      : "This account can access multiple contexts. Your choice determines the tenant and organization for this session."}
+                  </p>
+                </div>
+                <div className="mt-4 space-y-2">
+                  {contextOptions(pendingContext.contexts).map((option) => (
+                    <label
+                      key={option.value}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition ${
+                        selectedContext === option.value
+                          ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30"
+                          : "border-slate-200 hover:border-slate-400 dark:border-slate-800"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="login-context"
+                        value={option.value}
+                        checked={selectedContext === option.value}
+                        onChange={() => setSelectedContext(option.value)}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{option.label}</span>
+                        <span className="block truncate text-xs text-slate-500">
+                          {option.context.tenantId}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </>
+            ) : pendingMfa ? (
               <>
                 <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -388,32 +518,56 @@ export default function SignInClient() {
               type="button"
               disabled={
                 loading ||
-                (pendingMfa ? !mfaCode.trim() : !email.trim() || !password.trim())
+                (pendingContext
+                  ? !selectedContext
+                  : pendingMfa
+                    ? !mfaCode.trim()
+                    : !email.trim() || !password.trim())
               }
-              onClick={pendingMfa ? handleConfirmMfa : handleLogin}
+              onClick={
+                pendingContext
+                  ? handleSelectContext
+                  : pendingMfa
+                    ? handleConfirmMfa
+                    : handleLogin
+              }
               className="mt-6 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black"
             >
               {loading
-                ? pendingMfa
+                ? pendingContext
+                  ? lang === "fr"
+                    ? "Sélection..."
+                    : "Selecting..."
+                  : pendingMfa
                   ? t("auth.signin.mfa.loading")
                   : t("auth.signin.loading")
-                : pendingMfa
+                : pendingContext
+                  ? lang === "fr"
+                    ? "Continuer avec cet espace"
+                    : "Continue with this workspace"
+                  : pendingMfa
                   ? t("auth.signin.mfa.button")
                   : t("auth.signin.button")}
             </button>
 
-            {pendingMfa && (
+            {(pendingMfa || pendingContext) && (
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => {
                   setPendingMfa(null);
+                  setPendingContext(null);
+                  setSelectedContext("");
                   setMfaCode("");
                   setAuthError("");
                 }}
                 className="mt-3 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-800 dark:text-slate-200"
               >
-                {t("auth.signin.mfa.cancel")}
+                {pendingContext
+                  ? lang === "fr"
+                    ? "Retour"
+                    : "Back"
+                  : t("auth.signin.mfa.cancel")}
               </button>
             )}
 
