@@ -69,9 +69,9 @@ through a `NEXT_PUBLIC_*` variable.
 
 The app now prefixes internal API bases and static icon paths automatically when `NEXT_PUBLIC_APP_BASE_PATH` is set.
 
-### 2) Host app (`comops-frontend` or `ksm-frontend`) proxy
+### 2) Host app ( `ksm-frontend`) proxy
 
-In `comops-frontend/next.config.ts`, proxy `/yowspare/:path*` to the deployed/running YowSpare app.
+In `ksm-frontend/next.config.ts`, proxy `/yowspare/:path*` to the deployed/running YowSpare app.
 Example destination:
 
 ```ts
