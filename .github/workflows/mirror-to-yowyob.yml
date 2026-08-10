@@ -1,0 +1,56 @@
+name: Mirror main to yowyob
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-yowspare-main-to-yowyob
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'nuoremac/YowSpare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure restricted organization deploy key
+        env:
+          YOWYOB_MIRROR_DEPLOY_KEY: ${{ secrets.YOWYOB_MIRROR_DEPLOY_KEY }}
+        run: |
+          test -n "$YOWYOB_MIRROR_DEPLOY_KEY"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$YOWYOB_MIRROR_DEPLOY_KEY" > ~/.ssh/yowspare_mirror
+          chmod 600 ~/.ssh/yowspare_mirror
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+      - name: Synchronize application while preserving organization deployment files
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/yowspare_mirror -o IdentitiesOnly=yes
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git config user.name "yowyob-mirror"
+          git config user.email "mirror@yowyob.local"
+          git remote add organization git@github.com:yowyob/YowSpare.git
+          git fetch organization main
+          git checkout -B organization-main organization/main
+
+          git ls-files -z -- . ':!.github' ':!docker-compose.prod.yml' ':!.yowyob' \
+            | xargs -0 -r git rm -q --ignore-unmatch
+          git checkout "$SOURCE_SHA" -- . ':!.github' ':!docker-compose.prod.yml' ':!.yowyob'
+
+          if git diff --cached --quiet; then
+            echo "Organization repository already matches source $SOURCE_SHA"
+            exit 0
+          fi
+
+          git commit -m "mirror: sync nuoremac/YowSpare@${SOURCE_SHA:0:12}"
+          git push organization HEAD:main
