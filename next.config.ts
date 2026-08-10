@@ -11,6 +11,7 @@ const appBasePath = normalizeBasePath(process.env.NEXT_PUBLIC_APP_BASE_PATH);
 const integrationMode = process.env.NEXT_PUBLIC_INTEGRATION_MODE === "true";
 const nextConfig = {
   reactStrictMode: true,
+  output: "standalone" as const,
   ...(appBasePath ? { basePath: appBasePath } : {}),
 };
 
