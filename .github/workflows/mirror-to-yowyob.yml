@@ -43,9 +43,9 @@ jobs:
           git fetch organization main
           git checkout -B organization-main organization/main
 
-          git ls-files -z -- . ':!.github' ':!docker-compose.prod.yml' ':!.yowyob' \
+          git ls-files -z -- . ':!.github' ':!docker-compose.prod.yml' ':!.env.example' ':!.yowyob' \
             | xargs -0 -r git rm -q --ignore-unmatch
-          git checkout "$SOURCE_SHA" -- . ':!.github' ':!docker-compose.prod.yml' ':!.yowyob'
+          git checkout "$SOURCE_SHA" -- . ':!.github' ':!docker-compose.prod.yml' ':!.env.example' ':!.yowyob'
 
           if git diff --cached --quiet; then
             echo "Organization repository already matches source $SOURCE_SHA"
