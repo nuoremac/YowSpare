@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 
+import MarketingBrowserFrame from "@/components/MarketingBrowserFrame";
+import MarketingPageHero from "@/components/MarketingPageHero";
 import { useT } from "@/components/i18n/useT";
-import { withAppBasePath } from "@/lib/basePath";
 
 type Language = "en" | "fr";
 
@@ -16,62 +16,6 @@ const copy = {
       "YowSpare treats security as an operating discipline across identity, organization context, permissions, service integration, deployment, and customer-controlled devices. This page separates controls visible in the current system from deployment responsibilities and future assurance work.",
     heroImageAlt: "A digitally coordinated inventory operation",
     reportAction: "Report a security concern",
-    reviewAction: "Review our approach",
-    postureLabel: "Security posture",
-    postureTitle: "Evidence before assurance claims",
-    postureBody:
-      "The statements below are based on controls present in the YowSpare frontend, its backend-for-frontend layer, and the connected enterprise core-services platform. Availability, retention, encryption at rest, backup, and certification commitments apply only when confirmed for a deployment or in a signed agreement.",
-    metadata: [
-      { label: "Last reviewed", value: "July 27, 2026" },
-      { label: "Product scope", value: "Web, mobile, and BFF" },
-      { label: "Certification status", value: "No certification claimed" },
-    ],
-    controlsLabel: "Implemented controls",
-    controlsTitle: "Controls visible in the current architecture",
-    controlsBody:
-      "These safeguards reduce risk, but none removes the need for secure deployment, correct customer configuration, monitoring, and disciplined user behavior.",
-    controls: [
-      {
-        number: "01",
-        title: "Server-side client credentials",
-        body: "The BFF reads the KernelCore client identifier and API key from server environment variables and adds them upstream. They are not exposed as public browser configuration.",
-      },
-      {
-        number: "02",
-        title: "Authenticated service boundary",
-        body: "KernelCore API routes require authenticated requests and apply client-application and organization-service entitlement filters before protected operations proceed.",
-      },
-      {
-        number: "03",
-        title: "Context-aware authorization",
-        body: "Tenant, organization, and agency context accompany business requests. Backend policies evaluate user context and permissions for protected administrative and operational actions.",
-      },
-      {
-        number: "04",
-        title: "Role and permission controls",
-        body: "YowSpare distinguishes read and write authorities in the interface while backend permission policies remain the authoritative security boundary.",
-      },
-      {
-        number: "05",
-        title: "MFA-capable authentication",
-        body: "The sign-in flow supports MFA challenges and enrollment where required by the account or privileged-user policy. Availability depends on backend and tenant configuration.",
-      },
-      {
-        number: "06",
-        title: "Restricted management surface",
-        body: "Public health and information checks are separated from protected management endpoints, which require dedicated management authority and a configured strong key.",
-      },
-      {
-        number: "07",
-        title: "Controlled browser origins",
-        body: "The backend provides a configurable CORS allowlist and credential policy. Production deployments must restrict allowed origins to approved YowSpare domains.",
-      },
-      {
-        number: "08",
-        title: "Request-level diagnostics",
-        body: "The service exposes request identifiers for troubleshooting, and the BFF avoids caching upstream API responses by default to reduce stale sensitive responses.",
-      },
-    ],
     matrixLabel: "Control matrix",
     matrixTitle: "Current boundaries and ownership",
     matrixBody:
@@ -100,7 +44,7 @@ const copy = {
       },
       {
         area: "Browser and offline data",
-        position: "The web client currently stores the session token, selected business context, preferences, drafts, and caches locally. Device compromise can expose local data.",
+        position: "The application currently stores the session token, selected business context, preferences, drafts, and caches locally. Device compromise can expose local data.",
         owner: "YowSpare and customer endpoint owner",
       },
       {
@@ -168,7 +112,7 @@ const copy = {
     ],
     localTitle: "Local and offline security boundary",
     localBody:
-      "The current web application stores its bearer session token and selected tenant, organization, and agency identifiers in browser local storage. It can also retain operational drafts and cached resources for selected offline and progressive-web behavior. This improves continuity but increases the importance of endpoint security.",
+      "The current application stores its bearer session token and selected tenant, organization, and agency identifiers in browser local storage. It can also retain operational drafts and cached resources for selected offline behavior. This improves continuity but increases the importance of endpoint security.",
     localActions: [
       "Use managed devices with a strong screen lock, current browser, and supported operating system.",
       "Do not share browser profiles between users with different roles.",
@@ -202,7 +146,7 @@ const copy = {
     roadmapBody:
       "The following areas are priorities for structured hardening and assurance. They are not presented as completed controls.",
     roadmap: [
-      "Evaluate hardened session storage for the web client and secure storage for mobile clients.",
+      "Evaluate hardened session storage and secure storage for supported clients.",
       "Formalize dependency, container, and secret scanning with documented remediation ownership.",
       "Maintain an inventory of subprocessors, data flows, assets, privileged access, and deployed environments.",
       "Define measurable incident, recovery, patching, logging, and access-review procedures.",
@@ -256,62 +200,6 @@ const copy = {
       "YowSpare traite la sécurité comme une discipline opérationnelle couvrant l'identité, le contexte d'organisation, les permissions, l'intégration des services, le déploiement et les appareils contrôlés par les clients. Cette page distingue les contrôles visibles dans le système actuel des responsabilités de déploiement et des travaux d'assurance à venir.",
     heroImageAlt: "Une opération de stock coordonnée numériquement",
     reportAction: "Signaler un problème de sécurité",
-    reviewAction: "Consulter notre approche",
-    postureLabel: "Posture de sécurité",
-    postureTitle: "Les preuves avant les promesses",
-    postureBody:
-      "Les déclarations ci-dessous reposent sur les contrôles présents dans le frontend YowSpare, sa couche backend-for-frontend et la plateforme connectée de services d'entreprise. Les engagements de disponibilité, conservation, chiffrement au repos, sauvegarde et certification ne s'appliquent que s'ils sont confirmés pour un déploiement ou dans un accord signé.",
-    metadata: [
-      { label: "Dernière révision", value: "27 juillet 2026" },
-      { label: "Périmètre produit", value: "Web, mobile et BFF" },
-      { label: "Statut de certification", value: "Aucune certification revendiquée" },
-    ],
-    controlsLabel: "Contrôles implémentés",
-    controlsTitle: "Contrôles visibles dans l'architecture actuelle",
-    controlsBody:
-      "Ces mesures réduisent le risque, mais ne remplacent ni un déploiement sécurisé, ni une configuration client correcte, ni la supervision, ni un comportement utilisateur rigoureux.",
-    controls: [
-      {
-        number: "01",
-        title: "Identifiants client côté serveur",
-        body: "Le BFF lit l'identifiant client et la clé API KernelCore depuis les variables d'environnement du serveur et les ajoute aux requêtes en amont. Ils ne sont pas exposés comme configuration publique du navigateur.",
-      },
-      {
-        number: "02",
-        title: "Frontière de service authentifiée",
-        body: "Les routes API KernelCore exigent une requête authentifiée et appliquent les filtres d'habilitation de l'application cliente et des services d'organisation avant les opérations protégées.",
-      },
-      {
-        number: "03",
-        title: "Autorisation selon le contexte",
-        body: "Le contexte tenant, organisation et agence accompagne les requêtes métier. Les politiques backend évaluent l'utilisateur et ses permissions pour les opérations administratives et métier protégées.",
-      },
-      {
-        number: "04",
-        title: "Contrôles par rôle et permission",
-        body: "YowSpare distingue les autorités de lecture et d'écriture dans l'interface, tandis que les politiques backend restent la frontière de sécurité faisant autorité.",
-      },
-      {
-        number: "05",
-        title: "Authentification compatible MFA",
-        body: "Le parcours de connexion prend en charge les défis et l'activation MFA lorsque le compte ou la politique des utilisateurs privilégiés l'exige. La disponibilité dépend de la configuration backend et du tenant.",
-      },
-      {
-        number: "06",
-        title: "Surface de gestion restreinte",
-        body: "Les vérifications publiques de santé et d'information sont séparées des endpoints de gestion protégés, qui exigent une autorité dédiée et une clé forte configurée.",
-      },
-      {
-        number: "07",
-        title: "Origines navigateur contrôlées",
-        body: "Le backend propose une liste d'origines CORS et une politique d'identifiants configurables. Les déploiements de production doivent les limiter aux domaines YowSpare approuvés.",
-      },
-      {
-        number: "08",
-        title: "Diagnostic par requête",
-        body: "Le service expose des identifiants de requête pour le diagnostic, et le BFF évite par défaut la mise en cache des réponses API en amont afin de réduire les réponses sensibles obsolètes.",
-      },
-    ],
     matrixLabel: "Matrice de contrôle",
     matrixTitle: "Frontières et responsabilités actuelles",
     matrixBody:
@@ -340,7 +228,7 @@ const copy = {
       },
       {
         area: "Données navigateur et hors ligne",
-        position: "Le client web conserve actuellement le jeton de session, le contexte métier sélectionné, les préférences, brouillons et caches en local. La compromission de l'appareil peut exposer ces données.",
+        position: "L'application conserve actuellement le jeton de session, le contexte métier sélectionné, les préférences, brouillons et caches en local. La compromission de l'appareil peut exposer ces données.",
         owner: "YowSpare et responsable des terminaux client",
       },
       {
@@ -408,7 +296,7 @@ const copy = {
     ],
     localTitle: "Frontière de sécurité locale et hors ligne",
     localBody:
-      "L'application web actuelle conserve son jeton de session bearer et les identifiants du tenant, de l'organisation et de l'agence dans le stockage local du navigateur. Elle peut aussi conserver des brouillons opérationnels et ressources en cache pour certaines fonctions hors ligne et PWA. Cela améliore la continuité, mais renforce l'importance de la sécurité des terminaux.",
+      "L'application actuelle conserve son jeton de session bearer et les identifiants du tenant, de l'organisation et de l'agence dans le stockage local du navigateur. Elle peut aussi conserver des brouillons opérationnels et ressources en cache pour certaines fonctions hors ligne. Cela améliore la continuité, mais renforce l'importance de la sécurité des terminaux.",
     localActions: [
       "Utiliser des appareils administrés avec un verrouillage robuste, un navigateur à jour et un système pris en charge.",
       "Ne pas partager un profil navigateur entre des utilisateurs ayant des rôles différents.",
@@ -442,7 +330,7 @@ const copy = {
     roadmapBody:
       "Les domaines suivants sont prioritaires pour un durcissement et une assurance structurés. Ils ne sont pas présentés comme des contrôles terminés.",
     roadmap: [
-      "Évaluer un stockage de session renforcé pour le client web et un stockage sécurisé pour les clients mobiles.",
+      "Évaluer un stockage de session renforcé et un stockage sécurisé pour les clients pris en charge.",
       "Formaliser l'analyse des dépendances, conteneurs et secrets avec une responsabilité de correction documentée.",
       "Maintenir un inventaire des sous-traitants, flux de données, actifs, accès privilégiés et environnements déployés.",
       "Définir des procédures mesurables d'incident, reprise, correction, journalisation et revue des accès.",
@@ -498,78 +386,31 @@ export default function SecurityPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="relative isolate flex min-h-[min(68svh,620px)] items-end overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
-        <Image
-          src={withAppBasePath("/icons/yowspare_3d_hero.png")}
-          alt={content.heroImageAlt}
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover object-center"
-        />
-        <div className="absolute inset-0 -z-10 bg-slate-950/78" />
-        <div className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-300">{content.heroLabel}</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl lg:text-6xl">{content.heroTitle}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg">{content.heroBody}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+      <MarketingPageHero
+        eyebrow={content.heroLabel}
+        title={content.heroTitle}
+        body={content.heroBody}
+        align="left"
+        actions={
+          <>
             <a
               href="#responsible-disclosure"
-              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {content.reportAction}
             </a>
-            <a
-              href="#security-posture"
-              className="inline-flex min-h-11 items-center rounded-md border border-white/60 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {content.reviewAction}
-            </a>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+        visual={
+          <MarketingBrowserFrame
+            src="/images/marketing/enterprise.png"
+            alt={content.heroImageAlt}
+            priority
+          />
+        }
+      />
 
       <main>
-        <section id="security-posture" className="scroll-mt-20 mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.postureLabel}</p>
-          <div className="mt-3 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-            <div className="max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.postureTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.postureBody}</p>
-            </div>
-            <dl className="border-y border-slate-200 dark:border-slate-800">
-              {content.metadata.map((item) => (
-                <div key={item.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-5 border-b border-slate-200 py-4 last:border-b-0 dark:border-slate-800">
-                  <dt className="text-sm text-slate-500 dark:text-slate-400">{item.label}</dt>
-                  <dd className="text-right text-sm font-semibold text-slate-950 dark:text-white">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.controlsLabel}</p>
-            <div className="mt-3 max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.controlsTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.controlsBody}</p>
-            </div>
-            <div className="mt-10 grid border-y border-slate-200 md:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
-              {content.controls.map((control, index) => (
-                <article
-                  key={control.number}
-                  className={`py-6 md:px-6 ${index > 0 ? "border-t border-slate-200 md:border-t-0 md:[&:nth-child(2n+1)]:border-l-0 md:[&:nth-child(n+3)]:border-t lg:border-l lg:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800" : "md:pl-0"}`}
-                >
-                  <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{control.number}</p>
-                  <h3 className="mt-3 text-lg font-semibold text-slate-950 dark:text-white">{control.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{control.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.matrixLabel}</p>
           <div className="mt-3 max-w-3xl">

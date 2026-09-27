@@ -47,6 +47,7 @@ const routeTitles: Record<string, LocalizedTitle> = {
   "/logout": { en: "Sign out", fr: "Déconnexion" },
   "/onboarding": { en: "Onboarding", fr: "Configuration initiale" },
   "/pricing": { en: "Pricing", fr: "Tarifs" },
+  "/product": { en: "Product", fr: "Produit" },
   "/privacy": { en: "Privacy policy", fr: "Politique de confidentialité" },
   "/register": { en: "Create an account", fr: "Créer un compte" },
   "/security": { en: "Security", fr: "Sécurité" },

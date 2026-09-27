@@ -369,3 +369,23 @@
     transform: translateY(6px);
   }
 }
+
+.ecosystem-marquee {
+  animation: ecosystem-marquee 14s linear infinite;
+  will-change: transform;
+}
+
+@keyframes ecosystem-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecosystem-marquee {
+    animation: none;
+  }
+}

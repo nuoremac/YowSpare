@@ -134,6 +134,7 @@ export default function OnboardingClient() {
             pending: "Statut",
             reason: "Motif",
             working: "Traitement...",
+            refreshed: "Statut actualisé depuis KernelCore.",
           }
         : {
             title: "Set up your YowSpare workspace",
@@ -169,6 +170,7 @@ export default function OnboardingClient() {
             pending: "Status",
             reason: "Reason",
             working: "Working...",
+            refreshed: "Status refreshed from KernelCore.",
           },
     [lang],
   );
@@ -199,7 +201,17 @@ export default function OnboardingClient() {
         return;
       }
       setError("");
-      if (!showNotice) setStage("loading");
+      if (showNotice) {
+        setLoadingAction(true);
+        setNotice("");
+      } else {
+        setStage("loading");
+      }
+
+      const markRefreshed = () => {
+        if (showNotice) setNotice(copy.refreshed);
+      };
+
       try {
         const me = await UsersService.getMe();
         setUser(me);
@@ -226,12 +238,12 @@ export default function OnboardingClient() {
           currentActor?.governanceStatus || me.businessActorStatus || null;
         if (!currentActor && !me.businessActorId) {
           setStage("space");
-          if (showNotice) setNotice("");
+          markRefreshed();
           return;
         }
         if (!approved(actorStatus)) {
           setStage("actor-review");
-          if (showNotice) setNotice("");
+          markRefreshed();
           return;
         }
         await refreshPermissions(`actor.${currentActor?.id || me.businessActorId || "approved"}`);
@@ -256,6 +268,7 @@ export default function OnboardingClient() {
         }
         if (!currentOrganization) {
           setStage("organization");
+          markRefreshed();
           return;
         }
 
@@ -266,6 +279,7 @@ export default function OnboardingClient() {
           currentOrganization.governanceStatus || currentOrganization.status;
         if (!approved(organizationStatus)) {
           setStage("organization-review");
+          markRefreshed();
           return;
         }
         await refreshPermissions(`organization.${currentOrganization.id || "approved"}`);
@@ -274,11 +288,12 @@ export default function OnboardingClient() {
         const primaryAgency = agencies[0];
         if (!primaryAgency?.id) {
           setStage("agency");
+          markRefreshed();
           return;
         }
         setActiveAgencyId(primaryAgency.id);
         setStage("ready");
-        if (showNotice) setNotice("");
+        markRefreshed();
       } catch (loadError) {
         if (errorStatus(loadError) === 401) {
           await logout();
@@ -286,9 +301,12 @@ export default function OnboardingClient() {
           return;
         }
         setError(errorMessage(loadError) || "Could not load onboarding status.");
+      } finally {
+        if (showNotice) setLoadingAction(false);
       }
     },
     [
+      copy.refreshed,
       logout,
       refreshPermissions,
       router,
@@ -454,10 +472,12 @@ export default function OnboardingClient() {
       ) : null}
       <button
         type="button"
+        disabled={loadingAction}
+        aria-busy={loadingAction}
         onClick={() => void loadOnboardingState(true)}
-        className="mt-6 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-black"
+        className="mt-6 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-black"
       >
-        {copy.refresh}
+        {loadingAction ? copy.working : copy.refresh}
       </button>
     </div>
   );

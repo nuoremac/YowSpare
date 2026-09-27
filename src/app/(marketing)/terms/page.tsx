@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import LegalDocumentHero from "@/components/LegalDocumentHero";
+import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
 
 type TermsSection = {
@@ -16,12 +18,6 @@ type TermsCopy = {
   title: string;
   introduction: string;
   acceptance: string;
-  effectiveLabel: string;
-  effectiveValue: string;
-  versionLabel: string;
-  versionValue: string;
-  jurisdictionLabel: string;
-  jurisdictionValue: string;
   overviewTitle: string;
   overviewBody: string;
   highlights: string[];
@@ -43,15 +39,9 @@ const copy: Record<"en" | "fr", TermsCopy> = {
     label: "Legal",
     title: "Terms of Service",
     introduction:
-      "These Terms establish the rules for accessing and using YowSpare's web, mobile, and related inventory management services. They are written for organizations that need a clear, accountable framework for running business-critical stock operations.",
+      "These Terms establish the rules for accessing and using YowSpare's inventory management service. They are written for organizations that need a clear, accountable framework for running business-critical stock operations.",
     acceptance:
       "By creating an account, accepting an Order Form, or using the Service, you agree to these Terms. If you act for an organization, you confirm that you have authority to bind that organization.",
-    effectiveLabel: "Effective date",
-    effectiveValue: "July 27, 2026",
-    versionLabel: "Document version",
-    versionValue: "2.2",
-    jurisdictionLabel: "Governing framework",
-    jurisdictionValue: "Defined in the applicable Order Form",
     overviewTitle: "Agreement at a glance",
     overviewBody:
       "This summary helps you navigate the agreement. It does not replace the complete terms below.",
@@ -76,7 +66,7 @@ const copy: Record<"en" | "fr", TermsCopy> = {
         id: "service",
         title: "2. The Service",
         paragraphs: [
-          "YowSpare provides web and mobile tools for managing enterprise inventory, including products, categories, suppliers, warehouses, bins, receipts, stock movements, requests, approvals, work orders, reports, and organization administration. Features available to a Customer depend on its plan, configuration, permissions, and deployment environment.",
+          "YowSpare provides tools for managing enterprise inventory, including products, categories, suppliers, warehouses, bins, receipts, stock movements, requests, approvals, work orders, reports, and organization administration. Features available to a Customer depend on its plan, configuration, permissions, and deployment environment.",
           "Subject to this agreement and payment of applicable fees, YowSpare grants the Customer a limited, non-exclusive, non-transferable right to access and use the Service for its internal business operations during the subscription term.",
         ],
       },
@@ -233,15 +223,9 @@ const copy: Record<"en" | "fr", TermsCopy> = {
     label: "Juridique",
     title: "Conditions Générales d'Utilisation",
     introduction:
-      "Les présentes Conditions définissent les règles d'accès et d'utilisation des services web, mobiles et connexes de gestion de stock YowSpare. Elles offrent aux organisations un cadre clair et responsable pour piloter des opérations de stock essentielles à leur activité.",
+      "Les présentes Conditions définissent les règles d'accès et d'utilisation du service de gestion de stock YowSpare. Elles offrent aux organisations un cadre clair et responsable pour piloter des opérations de stock essentielles à leur activité.",
     acceptance:
       "En créant un compte, en acceptant un Bon de commande ou en utilisant le Service, vous acceptez les présentes Conditions. Si vous agissez pour une organisation, vous confirmez disposer du pouvoir nécessaire pour l'engager.",
-    effectiveLabel: "Date d'entrée en vigueur",
-    effectiveValue: "27 juillet 2026",
-    versionLabel: "Version du document",
-    versionValue: "2.2",
-    jurisdictionLabel: "Cadre juridique",
-    jurisdictionValue: "Défini dans le Bon de commande applicable",
     overviewTitle: "L'accord en un coup d'œil",
     overviewBody:
       "Ce résumé facilite la lecture de l'accord. Il ne remplace pas les conditions complètes ci-dessous.",
@@ -266,7 +250,7 @@ const copy: Record<"en" | "fr", TermsCopy> = {
         id: "service",
         title: "2. Le Service",
         paragraphs: [
-          "YowSpare fournit des outils web et mobiles pour gérer le stock d'une entreprise, notamment les produits, catégories, fournisseurs, entrepôts, emplacements, réceptions, mouvements de stock, demandes, approbations, ordres de travail, rapports et paramètres d'organisation. Les fonctionnalités disponibles dépendent de l'offre, de la configuration, des permissions et de l'environnement de déploiement du Client.",
+          "YowSpare fournit des outils pour gérer le stock d'une entreprise, notamment les produits, catégories, fournisseurs, entrepôts, emplacements, réceptions, mouvements de stock, demandes, approbations, ordres de travail, rapports et paramètres d'organisation. Les fonctionnalités disponibles dépendent de l'offre, de la configuration, des permissions et de l'environnement de déploiement du Client.",
           "Sous réserve du respect du présent accord et du paiement des frais applicables, YowSpare accorde au Client un droit limité, non exclusif et non transférable d'accéder au Service et de l'utiliser pour ses besoins professionnels internes pendant la durée de l'abonnement.",
         ],
       },
@@ -427,38 +411,18 @@ export default function TermsPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.label}</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl">{content.title}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            {content.introduction}
-          </p>
+      <LegalDocumentHero
+        eyebrow={content.label}
+        title={content.title}
+        introduction={content.introduction}
+      />
 
-          <dl className="mt-10 grid border-y border-slate-200 sm:grid-cols-3 dark:border-slate-800">
-            {[
-              [content.effectiveLabel, content.effectiveValue],
-              [content.versionLabel, content.versionValue],
-              [content.jurisdictionLabel, content.jurisdictionValue],
-            ].map(([label, value], index) => (
-              <div
-                key={label}
-                className={`py-4 sm:px-5 ${index > 0 ? "border-t border-slate-200 sm:border-l sm:border-t-0 dark:border-slate-800" : "sm:pl-0"}`}
-              >
-                <dt className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-6 py-12 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
           <aside>
             <nav aria-label={content.contents} className="lg:sticky lg:top-24">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{content.contents}</h2>
-              <ol className="mt-4 grid gap-1 border-l border-slate-200 pl-4 text-sm dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-1">
+              <ol className="mt-5 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-1">
                 {content.sections.map((section) => (
                   <li key={section.id}>
                     <a
@@ -474,9 +438,9 @@ export default function TermsPage() {
           </aside>
 
           <main className="min-w-0">
-            <section className="rounded-lg border border-blue-200 bg-blue-50 p-6 dark:border-blue-900 dark:bg-blue-950/30">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
+            <MarketingReveal className="border-y border-slate-200 py-8 dark:border-slate-800">
+              <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
               <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-700 sm:grid-cols-2 dark:text-slate-200">
                 {content.highlights.map((highlight) => (
                   <li key={highlight} className="flex gap-3">
@@ -485,7 +449,7 @@ export default function TermsPage() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </MarketingReveal>
 
             <p className="mt-8 border-l-2 border-slate-300 pl-5 text-sm font-medium leading-6 text-slate-700 dark:border-slate-700 dark:text-slate-200">
               {content.acceptance}
@@ -496,7 +460,7 @@ export default function TermsPage() {
                 <section
                   id={section.id}
                   key={section.id}
-                  className="scroll-mt-24 border-b border-slate-200 py-9 last:border-b-0 dark:border-slate-800"
+                  className="scroll-mt-24 py-10 first:pt-14"
                 >
                   <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{section.title}</h2>
                   <div className="mt-4 space-y-4 text-[15px] leading-7 text-slate-600 dark:text-slate-300">
@@ -517,7 +481,7 @@ export default function TermsPage() {
               ))}
             </div>
 
-            <section className="mt-6 border-y border-slate-200 py-8 dark:border-slate-800">
+            <section className="mt-8 border-y border-slate-200 py-7 dark:border-slate-800">
               <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.relatedTitle}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.relatedBody}</p>
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
@@ -536,16 +500,16 @@ export default function TermsPage() {
               </div>
             </section>
 
-            <section className="mt-10 rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800">
-              <h2 className="text-xl font-semibold">{content.contactTitle}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">{content.contactBody}</p>
+            <section className="mt-12 border-l-2 border-blue-600 py-2 pl-6 sm:pl-8">
+              <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{content.contactTitle}</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">{content.contactBody}</p>
               <a
                 href="mailto:tdjotio@gmail.com"
-                className="mt-6 inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="mt-6 inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 {content.contactAction}
               </a>
-              <p className="mt-3 text-sm text-blue-100">tdjotio@gmail.com</p>
+              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">tdjotio@gmail.com</p>
             </section>
           </main>
         </div>

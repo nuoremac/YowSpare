@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import MarketingPageHero from "@/components/MarketingPageHero";
 import { useT } from "@/components/i18n/useT";
 
 type Language = "en" | "fr";
@@ -58,10 +59,10 @@ const categories: HelpCategory[] = [
   },
   {
     id: "offline",
-    title: { en: "Offline and mobile", fr: "Hors ligne et mobile" },
+    title: { en: "Offline and connectivity", fr: "Hors ligne et connectivité" },
     description: {
-      en: "Local data, synchronization, and mobile connectivity.",
-      fr: "Données locales, synchronisation et connectivité mobile.",
+      en: "Local data, synchronization, and constrained connectivity.",
+      fr: "Données locales, synchronisation et connectivité limitée.",
     },
   },
   {
@@ -338,7 +339,7 @@ const articles: HelpArticle[] = [
         "Examinez les conflits, rejets, quantités et horodatages avant de poursuivre les opérations dépendantes.",
       ],
     },
-    keywords: "offline first sync network mobile local queue conflict hors ligne synchronisation réseau file attente",
+    keywords: "offline first sync network local queue conflict hors ligne synchronisation réseau file attente",
   },
   {
     id: "protect-local-data",
@@ -484,15 +485,12 @@ const pageCopy = {
       "Find practical procedures for configuring your organization, controlling access, managing inventory, completing procurement workflows, and resolving operational issues.",
     searchLabel: "Search help articles",
     searchPlaceholder: "Search by task, page, status code, or error message",
-    popularTitle: "Common workflows",
-    popularBody: "Start with the procedures most teams need during onboarding and daily stock operations.",
     allCategories: "All topics",
     browseTitle: "Browse help",
     results: "articles",
     oneResult: "article",
     noResultsTitle: "No matching guidance",
     noResultsBody: "Try a broader term such as receipt, permissions, offline, 401, organization, or image.",
-    reset: "Clear search",
     steps: "Procedure",
     supportTitle: "Need assistance from the YowSpare team?",
     supportBody:
@@ -509,15 +507,12 @@ const pageCopy = {
       "Trouvez des procédures concrètes pour configurer votre organisation, contrôler les accès, gérer le stock, exécuter les achats et résoudre les incidents opérationnels.",
     searchLabel: "Rechercher dans les articles d'aide",
     searchPlaceholder: "Rechercher une tâche, une page, un statut ou un message d'erreur",
-    popularTitle: "Workflows fréquents",
-    popularBody: "Commencez par les procédures les plus utiles pendant l'onboarding et les opérations quotidiennes de stock.",
     allCategories: "Tous les sujets",
     browseTitle: "Parcourir l'aide",
     results: "articles",
     oneResult: "article",
     noResultsTitle: "Aucune procédure correspondante",
     noResultsBody: "Essayez un terme plus large comme réception, permissions, hors ligne, 401, organisation ou image.",
-    reset: "Effacer la recherche",
     steps: "Procédure",
     supportTitle: "Besoin de l'équipe YowSpare ?",
     supportBody:
@@ -528,8 +523,6 @@ const pageCopy = {
     supportNote: "N'envoyez jamais de mot de passe, code MFA, jeton d'accès, clé API ou secret client.",
   },
 } satisfies Record<Language, Record<string, string>>;
-
-const popularArticleIds = ["create-organization", "receive-and-bin", "request-approval-issue"];
 
 const normalizeForSearch = (value: string) =>
   value
@@ -568,22 +561,16 @@ export default function HelpPage() {
     });
   }, [activeCategory, language, query]);
 
-  const openPopularArticle = () => {
-    setActiveCategory("all");
-    setQuery("");
-  };
-
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.label}</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl">{content.title}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            {content.introduction}
-          </p>
-
-          <div className="mt-8 max-w-3xl">
+      <MarketingPageHero
+        eyebrow={content.label}
+        title={content.title}
+        body={content.introduction}
+        align="left"
+        compact
+        visual={
+          <div className="max-w-3xl">
             <label htmlFor="help-search" className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               {content.searchLabel}
             </label>
@@ -596,40 +583,11 @@ export default function HelpPage() {
               className="mt-2 min-h-12 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
           </div>
-        </div>
-      </header>
+        }
+      />
 
-      <main className="mx-auto max-w-6xl px-6 py-12 lg:px-8 lg:py-16">
-        <section aria-labelledby="common-workflows-title" className="border-b border-slate-200 pb-12 dark:border-slate-800">
-          <h2 id="common-workflows-title" className="text-2xl font-semibold text-slate-950 dark:text-white">
-            {content.popularTitle}
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">{content.popularBody}</p>
-          <div className="mt-7 grid border-y border-slate-200 md:grid-cols-3 dark:border-slate-800">
-            {popularArticleIds.map((articleId, index) => {
-              const article = articles.find((item) => item.id === articleId);
-              if (!article) return null;
-
-              return (
-                <a
-                  key={article.id}
-                  href={`#${article.id}`}
-                  onClick={openPopularArticle}
-                  className={`group py-5 md:px-6 ${index > 0 ? "border-t border-slate-200 md:border-l md:border-t-0 dark:border-slate-800" : "md:pl-0"}`}
-                >
-                  <span className="text-base font-semibold text-slate-950 group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-400">
-                    {article.title[language]}
-                  </span>
-                  <span className="mt-2 block text-sm leading-6 text-slate-500 dark:text-slate-400">
-                    {article.summary[language]}
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-labelledby="browse-help-title" className="pt-12">
+      <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+        <section aria-labelledby="browse-help-title">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="browse-help-title" className="text-2xl font-semibold text-slate-950 dark:text-white">
@@ -639,18 +597,6 @@ export default function HelpPage() {
                 {visibleArticles.length} {visibleArticles.length === 1 ? content.oneResult : content.results}
               </p>
             </div>
-            {query || activeCategory !== "all" ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  setActiveCategory("all");
-                }}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-600 hover:text-blue-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400"
-              >
-                {content.reset}
-              </button>
-            ) : null}
           </div>
 
           <div className="mt-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
@@ -746,16 +692,6 @@ export default function HelpPage() {
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-8 dark:border-slate-800 dark:bg-slate-900">
                   <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{content.noResultsTitle}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.noResultsBody}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setActiveCategory("all");
-                    }}
-                    className="mt-5 rounded-md bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
-                  >
-                    {content.reset}
-                  </button>
                 </div>
               )}
             </div>

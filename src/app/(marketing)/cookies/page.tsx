@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-
+import LegalDocumentHero from "@/components/LegalDocumentHero";
+import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
 
 type NoticeSection = {
@@ -22,12 +22,6 @@ type NoticeCopy = {
   label: string;
   title: string;
   introduction: string;
-  updatedLabel: string;
-  updatedValue: string;
-  versionLabel: string;
-  versionValue: string;
-  scopeLabel: string;
-  scopeValue: string;
   overviewTitle: string;
   overviewBody: string;
   highlights: string[];
@@ -40,14 +34,6 @@ type NoticeCopy = {
   statusHeader: string;
   categories: TechnologyCategory[];
   sections: NoticeSection[];
-  relatedTitle: string;
-  relatedBody: string;
-  privacy: string;
-  terms: string;
-  security: string;
-  contactTitle: string;
-  contactBody: string;
-  contactAction: string;
 };
 
 const copy: Record<"en" | "fr", NoticeCopy> = {
@@ -55,13 +41,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
     label: "Legal",
     title: "Cookies & Advertising Notice",
     introduction:
-      "This Notice explains how YowSpare uses cookies, browser storage, PWA caches, device technologies, technical logs, and any future advertising or campaign-measurement tools across its web and mobile inventory services.",
-    updatedLabel: "Last updated",
-    updatedValue: "July 27, 2026",
-    versionLabel: "Document version",
-    versionValue: "1.0",
-    scopeLabel: "Product scope",
-    scopeValue: "Web, PWA and mobile",
+      "This Notice explains how YowSpare uses cookies, browser storage, PWA caches, device technologies, technical logs, and any future advertising or campaign-measurement tools.",
     overviewTitle: "Our current position",
     overviewBody:
       "YowSpare currently uses technologies required for authentication, preferences, organization context, security, performance, and selected offline workflows. It does not currently use third-party advertising cookies or behavioral advertising in the application.",
@@ -116,7 +96,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         id: "scope",
         title: "1. Scope and relationship with other policies",
         paragraphs: [
-          "This Notice applies to YowSpare websites, web applications, progressive web applications, mobile applications, and related services that link to it. It supplements the Privacy Policy and Terms of Service. The Privacy Policy controls the broader processing of personal data, while this Notice focuses on technologies stored on or associated with a browser, device, application, or network request.",
+          "This Notice applies to YowSpare sites, applications, progressive applications, and related services that link to it. It supplements the Privacy Policy and Terms of Service. The Privacy Policy controls the broader processing of personal data, while this Notice focuses on technologies stored on or associated with a browser, device, application, or network request.",
           "The YowSpare contracting entity identified in the applicable Order Form, subscription confirmation, or invoice is responsible for the technologies it deploys for its own purposes. Customer organizations remain responsible for technologies they independently add to their websites, devices, integrations, or environments.",
         ],
       },
@@ -140,7 +120,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         id: "offline",
         title: "5. Local storage, PWA caches, and offline operation",
         paragraphs: [
-          "The web application can store session and business-context information in the browser, including authentication state, tenant, organization and agency identifiers, language, theme, and selected workflow data. The PWA can cache application resources, while supported offline functions may use IndexedDB or comparable device storage for drafts, pending actions, synchronization metadata, and locally available records.",
+          "The application can store session and business-context information in the browser, including authentication state, tenant, organization and agency identifiers, language, theme, and selected workflow data. It can cache application resources, while supported offline functions may use IndexedDB or comparable device storage for drafts, pending actions, synchronization metadata, and locally available records.",
           "Local records can remain on a device until YowSpare replaces them, the browser evicts them, the user clears site data, or the application is removed. Logging out does not necessarily erase every browser cache or offline draft. Users should avoid shared devices for sensitive work and clear site data before transferring or disposing of a device.",
         ],
       },
@@ -169,7 +149,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         id: "outside",
         title: "8. Data stored outside the YowSpare service",
         paragraphs: [
-          "Browser caches, offline records, downloads, CSV or PDF exports, printouts, screenshots, email attachments, mobile backups, shared drives, external servers, and connected applications can create copies outside YowSpare-controlled infrastructure.",
+          "Browser caches, offline records, downloads, CSV or PDF exports, printouts, screenshots, email attachments, device backups, shared drives, external servers, and connected applications can create copies outside YowSpare-controlled infrastructure.",
           "The Customer controls and is responsible for the security, retention, sharing, and deletion of copies created in its devices, browsers, networks, or third-party tools. Organization administrators should define rules for authorized devices, exports, browser profiles, cache clearing, backups, and employee access.",
         ],
       },
@@ -182,7 +162,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         bullets: [
           "Use browser settings to inspect, block, or delete cookies and site data.",
           "Clear local storage, IndexedDB, cached files, and service worker data through the browser's site controls.",
-          "Manage application permissions, background data, and advertising identifiers through mobile-device settings.",
+          "Manage application permissions, background data, and advertising identifiers through device settings.",
           "Use YowSpare preference controls when non-essential technology choices are offered.",
           "Contact the privacy team for questions or rights described in the Privacy Policy.",
         ],
@@ -227,28 +207,12 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         ],
       },
     ],
-    relatedTitle: "Related documents",
-    relatedBody:
-      "Read these documents together for the complete contractual, privacy, and security framework.",
-    privacy: "Privacy Policy",
-    terms: "Terms of Service",
-    security: "Security",
-    contactTitle: "Cookies and privacy questions",
-    contactBody:
-      "Contact the YowSpare privacy team to ask about browser storage, offline data, future advertising controls, or the technologies used in your deployment.",
-    contactAction: "Contact privacy",
   },
   fr: {
     label: "Juridique",
     title: "Notice Cookies et Publicité",
     introduction:
-      "Cette Notice explique comment YowSpare utilise les cookies, le stockage du navigateur, les caches PWA, les technologies de l'appareil, les journaux techniques et tout futur outil de publicité ou de mesure de campagne dans ses services web et mobiles de gestion de stock.",
-    updatedLabel: "Dernière mise à jour",
-    updatedValue: "27 juillet 2026",
-    versionLabel: "Version du document",
-    versionValue: "1.0",
-    scopeLabel: "Périmètre produit",
-    scopeValue: "Web, PWA et mobile",
+      "Cette Notice explique comment YowSpare utilise les cookies, le stockage du navigateur, les caches PWA, les technologies de l'appareil, les journaux techniques et tout futur outil de publicité ou de mesure de campagne.",
     overviewTitle: "Notre position actuelle",
     overviewBody:
       "YowSpare utilise actuellement les technologies nécessaires à l'authentification, aux préférences, au contexte d'organisation, à la sécurité, aux performances et à certains flux hors ligne. L'application n'utilise actuellement ni cookies publicitaires tiers ni publicité comportementale.",
@@ -303,7 +267,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         id: "scope",
         title: "1. Périmètre et articulation avec les autres politiques",
         paragraphs: [
-          "Cette Notice s'applique aux sites, applications web, applications web progressives, applications mobiles et services connexes YowSpare qui y renvoient. Elle complète la Politique de confidentialité et les Conditions Générales d'Utilisation. La Politique de confidentialité encadre le traitement général des données personnelles, tandis que cette Notice traite des technologies enregistrées sur un navigateur ou un appareil, associées à une application ou à une requête réseau.",
+          "Cette Notice s'applique aux sites, applications, applications progressives et services connexes YowSpare qui y renvoient. Elle complète la Politique de confidentialité et les Conditions Générales d'Utilisation. La Politique de confidentialité encadre le traitement général des données personnelles, tandis que cette Notice traite des technologies enregistrées sur un navigateur ou un appareil, associées à une application ou à une requête réseau.",
           "L'entité contractante YowSpare identifiée dans le Bon de commande, la confirmation d'abonnement ou la facture applicable est responsable des technologies qu'elle déploie pour ses propres finalités. Les organisations clientes restent responsables des technologies qu'elles ajoutent indépendamment à leurs sites, appareils, intégrations ou environnements.",
         ],
       },
@@ -327,7 +291,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         id: "offline",
         title: "5. Stockage local, caches PWA et fonctionnement hors ligne",
         paragraphs: [
-          "L'application web peut enregistrer dans le navigateur des informations de session et de contexte métier, notamment l'état d'authentification, les identifiants de tenant, d'organisation et d'agence, la langue, le thème et certaines données de workflow. La PWA peut mettre en cache des ressources, tandis que les fonctions hors ligne compatibles peuvent utiliser IndexedDB ou un stockage comparable pour les brouillons, actions en attente, métadonnées de synchronisation et enregistrements disponibles localement.",
+          "L'application peut enregistrer dans le navigateur des informations de session et de contexte métier, notamment l'état d'authentification, les identifiants de tenant, d'organisation et d'agence, la langue, le thème et certaines données de workflow. Elle peut mettre en cache des ressources, tandis que les fonctions hors ligne compatibles peuvent utiliser IndexedDB ou un stockage comparable pour les brouillons, actions en attente, métadonnées de synchronisation et enregistrements disponibles localement.",
           "Les données locales peuvent rester sur l'appareil jusqu'à leur remplacement par YowSpare, leur éviction par le navigateur, l'effacement des données du site ou la suppression de l'application. La déconnexion n'efface pas nécessairement tous les caches ou brouillons hors ligne. Il convient d'éviter les appareils partagés pour les opérations sensibles et d'effacer les données avant de céder un appareil.",
         ],
       },
@@ -356,7 +320,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         id: "outside",
         title: "8. Données stockées hors du service YowSpare",
         paragraphs: [
-          "Les caches du navigateur, enregistrements hors ligne, téléchargements, exports CSV ou PDF, impressions, captures d'écran, pièces jointes, sauvegardes mobiles, disques partagés, serveurs externes et applications connectées peuvent créer des copies hors de l'infrastructure contrôlée par YowSpare.",
+          "Les caches du navigateur, enregistrements hors ligne, téléchargements, exports CSV ou PDF, impressions, captures d'écran, pièces jointes, sauvegardes d'appareil, disques partagés, serveurs externes et applications connectées peuvent créer des copies hors de l'infrastructure contrôlée par YowSpare.",
           "Le Client contrôle et assume la sécurité, la conservation, le partage et la suppression des copies créées sur ses appareils, navigateurs, réseaux ou outils tiers. Les administrateurs doivent définir des règles sur les appareils autorisés, les exports, les profils de navigateur, le nettoyage des caches, les sauvegardes et l'accès des employés.",
         ],
       },
@@ -369,7 +333,7 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         bullets: [
           "Utilisez les paramètres du navigateur pour consulter, bloquer ou supprimer les cookies et données du site.",
           "Effacez le stockage local, IndexedDB, les fichiers en cache et les données du service worker depuis les contrôles du site.",
-          "Gérez les permissions, les données en arrière-plan et les identifiants publicitaires depuis les paramètres de l'appareil mobile.",
+          "Gérez les permissions, les données en arrière-plan et les identifiants publicitaires depuis les paramètres de l'appareil.",
           "Utilisez les contrôles de préférences YowSpare lorsque des choix de technologies non essentielles sont proposés.",
           "Contactez l'équipe confidentialité pour les questions ou droits prévus par la Politique de confidentialité.",
         ],
@@ -414,16 +378,6 @@ const copy: Record<"en" | "fr", NoticeCopy> = {
         ],
       },
     ],
-    relatedTitle: "Documents associés",
-    relatedBody:
-      "Consultez ces documents ensemble pour comprendre le cadre contractuel, de confidentialité et de sécurité.",
-    privacy: "Politique de confidentialité",
-    terms: "Conditions Générales d'Utilisation",
-    security: "Sécurité",
-    contactTitle: "Questions sur les cookies et la confidentialité",
-    contactBody:
-      "Contactez l'équipe confidentialité YowSpare pour toute question sur le stockage navigateur, les données hors ligne, les futurs contrôles publicitaires ou les technologies utilisées dans votre déploiement.",
-    contactAction: "Contacter la confidentialité",
   },
 };
 
@@ -438,38 +392,18 @@ export default function CookiesPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.label}</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl">{content.title}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            {content.introduction}
-          </p>
+      <LegalDocumentHero
+        eyebrow={content.label}
+        title={content.title}
+        introduction={content.introduction}
+      />
 
-          <dl className="mt-10 grid border-y border-slate-200 sm:grid-cols-3 dark:border-slate-800">
-            {[
-              [content.updatedLabel, content.updatedValue],
-              [content.versionLabel, content.versionValue],
-              [content.scopeLabel, content.scopeValue],
-            ].map(([label, value], index) => (
-              <div
-                key={label}
-                className={`py-4 sm:px-5 ${index > 0 ? "border-t border-slate-200 sm:border-l sm:border-t-0 dark:border-slate-800" : "sm:pl-0"}`}
-              >
-                <dt className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-6 py-12 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
           <aside>
             <nav aria-label={content.contents} className="lg:sticky lg:top-24">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{content.contents}</h2>
-              <ol className="mt-4 grid gap-1 border-l border-slate-200 pl-4 text-sm dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-1">
+              <ol className="mt-5 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-1">
                 {navigationSections.map((section) => (
                   <li key={section.id}>
                     <a
@@ -485,9 +419,9 @@ export default function CookiesPage() {
           </aside>
 
           <main className="min-w-0">
-            <section className="rounded-lg border border-blue-200 bg-blue-50 p-6 dark:border-blue-900 dark:bg-blue-950/30">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
+            <MarketingReveal className="border-y border-slate-200 py-8 dark:border-slate-800">
+              <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
               <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-700 sm:grid-cols-2 dark:text-slate-200">
                 {content.highlights.map((highlight) => (
                   <li key={highlight} className="flex gap-3">
@@ -496,56 +430,32 @@ export default function CookiesPage() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </MarketingReveal>
 
             {content.sections.slice(0, 2).map((section) => (
               <NoticeSectionBlock key={section.id} section={section} />
             ))}
 
-            <section id="categories" className="scroll-mt-24 border-b border-slate-200 py-9 dark:border-slate-800">
+            <section id="categories" className="scroll-mt-24 py-10">
               <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
                 3. {content.categoriesTitle}
               </h2>
               <p className="mt-4 text-[15px] leading-7 text-slate-600 dark:text-slate-300">
                 {content.categoriesIntroduction}
               </p>
-              <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-                <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-                  <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                    <tr>
-                      {[content.categoryHeader, content.purposeHeader, content.examplesHeader, content.statusHeader].map(
-                        (heading, index) => (
-                          <th
-                            key={heading}
-                            className={`border-b border-slate-200 px-4 py-3 font-semibold dark:border-slate-800 ${
-                              index < 3 ? "border-r dark:border-slate-800" : ""
-                            }`}
-                          >
-                            {heading}
-                          </th>
-                        ),
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {content.categories.map((item) => (
-                      <tr key={item.category} className="align-top">
-                        <th className="border-b border-r border-slate-200 px-4 py-4 font-semibold text-slate-900 dark:border-slate-800 dark:text-white">
-                          {item.category}
-                        </th>
-                        <td className="border-b border-r border-slate-200 px-4 py-4 leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                          {item.purpose}
-                        </td>
-                        <td className="border-b border-r border-slate-200 px-4 py-4 leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                          {item.examples}
-                        </td>
-                        <td className="border-b border-slate-200 px-4 py-4 font-medium leading-6 text-slate-700 dark:border-slate-800 dark:text-slate-200">
-                          {item.status}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2">
+                {content.categories.map((item) => (
+                  <article key={item.category} className="border-t border-slate-200 pt-6 dark:border-slate-800">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{item.category}</h3>
+                      <span className="text-xs font-semibold text-blue-700 dark:text-blue-400">{item.status}</span>
+                    </div>
+                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.purposeHeader}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.purpose}</p>
+                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.examplesHeader}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.examples}</p>
+                  </article>
+                ))}
               </div>
             </section>
 
@@ -553,33 +463,6 @@ export default function CookiesPage() {
               <NoticeSectionBlock key={section.id} section={section} />
             ))}
 
-            <section className="mt-6 border-y border-slate-200 py-8 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.relatedTitle}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.relatedBody}</p>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-                <Link href="/privacy" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.privacy}
-                </Link>
-                <Link href="/terms" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.terms}
-                </Link>
-                <Link href="/security" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.security}
-                </Link>
-              </div>
-            </section>
-
-            <section className="mt-10 rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800">
-              <h2 className="text-xl font-semibold">{content.contactTitle}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">{content.contactBody}</p>
-              <a
-                href="mailto:tdjotio@gmail.com"
-                className="mt-6 inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {content.contactAction}
-              </a>
-              <p className="mt-3 text-sm text-blue-100">tdjotio@gmail.com</p>
-            </section>
           </main>
         </div>
       </div>
@@ -589,7 +472,7 @@ export default function CookiesPage() {
 
 function NoticeSectionBlock({ section }: { section: NoticeSection }) {
   return (
-    <section id={section.id} className="scroll-mt-24 border-b border-slate-200 py-9 dark:border-slate-800">
+    <section id={section.id} className="scroll-mt-24 py-10">
       <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{section.title}</h2>
       <div className="mt-4 space-y-4 text-[15px] leading-7 text-slate-600 dark:text-slate-300">
         {section.paragraphs.map((paragraph) => (

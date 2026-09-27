@@ -58,7 +58,7 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
     scene.fog = new THREE.Fog(sceneColor, 24, 46);
 
     const camera = new THREE.PerspectiveCamera(38, 4 / 3, 0.1, 60);
-    camera.position.set(10.8, 7.8, 12.5);
+    camera.position.set(9.2, 5.8, 10.8);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -78,7 +78,7 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 1.45, 0);
+    controls.target.set(1, 1.45, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
     controls.enablePan = false;
@@ -241,8 +241,23 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
     const resize = () => {
       const width = Math.max(host.clientWidth, 1);
       const height = Math.max(host.clientHeight, 1);
-      camera.aspect = width / height;
+      const aspect = width / height;
+      camera.aspect = aspect;
+      if (aspect > 1.45) {
+        camera.fov = 31;
+        camera.position.set(9.2, 5.8, 10.8);
+        controls.target.set(1, 1.45, 0);
+      } else if (aspect < 0.8) {
+        camera.fov = 44;
+        camera.position.set(9.8, 6.6, 12.2);
+        controls.target.set(0, 1.45, 0);
+      } else {
+        camera.fov = 38;
+        camera.position.set(10.2, 6.8, 12);
+        controls.target.set(0.5, 1.45, 0);
+      }
       camera.updateProjectionMatrix();
+      controls.update();
       renderer.setSize(width, height, false);
     };
     const resizeObserver = new ResizeObserver(resize);
@@ -281,7 +296,6 @@ export default function WarehouseHeroScene({ label }: WarehouseHeroSceneProps) {
       intersectionObserver.disconnect();
       disposeScene(scene);
       renderer.dispose();
-      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
   }, [label]);

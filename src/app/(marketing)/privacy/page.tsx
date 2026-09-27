@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-
+import LegalDocumentHero from "@/components/LegalDocumentHero";
+import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
 
 type PrivacySection = {
@@ -21,12 +21,6 @@ type PrivacyCopy = {
   label: string;
   title: string;
   introduction: string;
-  updatedLabel: string;
-  updatedValue: string;
-  versionLabel: string;
-  versionValue: string;
-  scopeLabel: string;
-  scopeValue: string;
   overviewTitle: string;
   overviewBody: string;
   highlights: string[];
@@ -38,15 +32,6 @@ type PrivacyCopy = {
   useHeader: string;
   categories: DataCategory[];
   sections: PrivacySection[];
-  relatedTitle: string;
-  relatedBody: string;
-  terms: string;
-  security: string;
-  cookies: string;
-  contact: string;
-  contactTitle: string;
-  contactBody: string;
-  contactAction: string;
 };
 
 const copy: Record<"en" | "fr", PrivacyCopy> = {
@@ -54,13 +39,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
     label: "Privacy",
     title: "Privacy Policy",
     introduction:
-      "This Policy explains how personal data is collected, used, stored, disclosed, and protected when people visit YowSpare or use its web and mobile inventory management services. It is designed to give customers, users, and business partners a practical account of YowSpare's data practices.",
-    updatedLabel: "Last updated",
-    updatedValue: "July 18, 2026",
-    versionLabel: "Document version",
-    versionValue: "2.0",
-    scopeLabel: "Product scope",
-    scopeValue: "Web and mobile",
+      "This Policy explains how personal data is collected, used, stored, disclosed, and protected when people visit or use YowSpare. It gives customers, users, and business partners a practical account of YowSpare's data practices.",
     overviewTitle: "Privacy at a glance",
     overviewBody:
       "These principles summarize our approach. The complete Policy below provides the details and qualifications.",
@@ -119,7 +98,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         id: "scope",
         title: "1. Scope and responsible entity",
         paragraphs: [
-          "This Policy applies to YowSpare websites, web applications, mobile applications, support channels, and related services that link to it (the \"Service\"). It does not govern a third-party product or website that publishes its own privacy notice.",
+          "This Policy applies to YowSpare sites, applications, support channels, and related services that link to it (the \"Service\"). It does not govern a third-party product or website that publishes its own privacy notice.",
           "The YowSpare contracting entity identified in the applicable Order Form, subscription confirmation, or invoice is responsible for the personal data it processes for its own purposes. Questions about the identity of the responsible entity or this Policy can be sent to the privacy contact listed below.",
         ],
       },
@@ -136,7 +115,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         title: "4. Where data comes from",
         paragraphs: [
           "We receive data directly from users during registration, authentication, profile updates, uploads, forms, support exchanges, and day-to-day inventory operations. Organization owners and administrators may also provide information when they create an organization, invite a user, assign a role, configure a department, or import operational records.",
-          "The Service automatically receives limited technical information from browsers, mobile devices, servers, and network requests. We may also receive data from the shared core-services platform, payment and identity providers, or integrations that the Customer chooses to enable.",
+          "The Service automatically receives limited technical information from browsers, devices, servers, and network requests. We may also receive data from the shared core-services platform, payment and identity providers, or integrations that the Customer chooses to enable.",
         ],
       },
       {
@@ -159,8 +138,8 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         id: "device-storage",
         title: "7. Device storage and offline use",
         paragraphs: [
-          "The current web client uses browser local storage to retain an authentication token and selected tenant, organization, and agency identifiers so that the user's session and business context can continue. It may also store language and theme preferences, locally selected image references, settings, operational drafts, notes, quotations, planning records, workflow state, and similar feature data. The progressive web application may cache application resources for reliability.",
-          "Locally stored data can remain on a device until the user signs out, the application replaces it, the browser evicts it, or the user clears application data. Some drafts and caches may remain after sign-out. Users should avoid shared or unmanaged devices, secure the device with an access code, install security updates, and clear site or application data before transferring a device. Mobile clients may use comparable device storage as described by their platform-specific disclosures.",
+          "The current application uses browser local storage to retain an authentication token and selected tenant, organization, and agency identifiers so that the user's session and business context can continue. It may also store language and theme preferences, locally selected image references, settings, operational drafts, notes, quotations, planning records, workflow state, and similar feature data. The application may cache resources for reliability.",
+          "Locally stored data can remain on a device until the user signs out, the application replaces it, the browser evicts it, or the user clears application data. Some drafts and caches may remain after sign-out. Users should avoid shared or unmanaged devices, secure the device with an access code, install security updates, and clear site or application data before transferring a device. Other clients may use comparable storage as described by their platform-specific disclosures.",
         ],
       },
       {
@@ -190,7 +169,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         title: "10. Retention and deletion",
         paragraphs: [
           "We retain personal data only for as long as reasonably necessary for the purpose for which it was collected, to provide the Service, follow the Customer's instructions, protect the platform, resolve disputes, enforce agreements, and meet legal, tax, accounting, or audit obligations. Retention depends on the type of record, plan, Customer configuration, contractual commitments, and applicable law.",
-          "When data is no longer required, it is deleted, anonymized, or isolated from routine use. Deletion from backups and distributed systems may occur on a delayed cycle. Local browser or mobile data is controlled from the user's device and may need to be cleared separately. Contractual export and deletion arrangements for Customer Data are described in the applicable Order Form or data processing agreement.",
+          "When data is no longer required, it is deleted, anonymized, or isolated from routine use. Deletion from backups and distributed systems may occur on a delayed cycle. Local application data is controlled from the user's device and may need to be cleared separately. Contractual export and deletion arrangements for Customer Data are described in the applicable Order Form or data processing agreement.",
         ],
       },
       {
@@ -213,7 +192,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         id: "cookies",
         title: "13. Cookies, local storage, and analytics",
         paragraphs: [
-          "YowSpare may use cookies and equivalent technologies that are necessary for security, request handling, language, display preferences, and application functionality. The current web application primarily uses local storage for session and product context as described above and uses application caches to support progressive web and offline behavior.",
+          "YowSpare may use cookies and equivalent technologies that are necessary for security, request handling, language, display preferences, and application functionality. The current application primarily uses local storage for session and product context as described above and uses caches to support offline behavior.",
           "YowSpare does not currently use third-party advertising cookies in the application. If non-essential analytics, advertising, or cross-site tracking technologies are introduced, this Policy and any required consent controls will be updated before they are used where consent is required.",
         ],
       },
@@ -234,29 +213,12 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         ],
       },
     ],
-    relatedTitle: "Related documents",
-    relatedBody:
-      "Read the contractual terms governing the Service and the overview of YowSpare's security approach.",
-    terms: "Terms of Service",
-    security: "Security",
-    cookies: "Cookies & Advertising",
-    contact: "Contact",
-    contactTitle: "Privacy questions and requests",
-    contactBody:
-      "Contact us to exercise a privacy right, ask about processing, request subprocessor information, or report a concern. Please do not include passwords or sensitive inventory records in your first message.",
-    contactAction: "Contact privacy",
   },
   fr: {
     label: "Vie privée",
     title: "Politique de confidentialité",
     introduction:
-      "La présente Politique explique comment les données personnelles sont collectées, utilisées, conservées, communiquées et protégées lorsque des personnes visitent YowSpare ou utilisent ses services web et mobiles de gestion de stock. Elle fournit aux clients, utilisateurs et partenaires une présentation concrète des pratiques de YowSpare.",
-    updatedLabel: "Dernière mise à jour",
-    updatedValue: "18 juillet 2026",
-    versionLabel: "Version du document",
-    versionValue: "2.0",
-    scopeLabel: "Périmètre produit",
-    scopeValue: "Web et mobile",
+      "La présente Politique explique comment les données personnelles sont collectées, utilisées, conservées, communiquées et protégées lorsque des personnes visitent ou utilisent YowSpare. Elle fournit aux clients, utilisateurs et partenaires une présentation concrète des pratiques de YowSpare.",
     overviewTitle: "La confidentialité en bref",
     overviewBody:
       "Ces principes résument notre démarche. La Politique complète ci-dessous en précise les détails et les limites.",
@@ -315,7 +277,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         id: "scope",
         title: "1. Périmètre et entité responsable",
         paragraphs: [
-          "Cette Politique s'applique aux sites, applications web, applications mobiles, canaux d'assistance et services connexes YowSpare qui y renvoient (le « Service »). Elle ne régit pas les produits ou sites tiers qui publient leur propre politique de confidentialité.",
+          "Cette Politique s'applique aux sites, applications, canaux d'assistance et services connexes YowSpare qui y renvoient (le « Service »). Elle ne régit pas les produits ou sites tiers qui publient leur propre politique de confidentialité.",
           "L'entité contractante YowSpare identifiée dans le Bon de commande, la confirmation d'abonnement ou la facture applicable est responsable des données personnelles qu'elle traite pour ses propres finalités. Toute question sur l'identité de l'entité responsable ou sur cette Politique peut être adressée au contact indiqué ci-dessous.",
         ],
       },
@@ -332,7 +294,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         title: "4. Origine des données",
         paragraphs: [
           "Nous recevons les données directement des utilisateurs lors de l'inscription, de l'authentification, des mises à jour du profil, des imports, des formulaires, des échanges avec l'assistance et des opérations quotidiennes de stock. Les propriétaires et administrateurs peuvent aussi fournir des informations lorsqu'ils créent une organisation, invitent un utilisateur, attribuent un rôle, configurent un département ou importent des données opérationnelles.",
-          "Le Service reçoit automatiquement des informations techniques limitées provenant des navigateurs, appareils mobiles, serveurs et requêtes réseau. Nous pouvons aussi recevoir des données de la plateforme partagée de services principaux, des prestataires de paiement et d'identité ou des intégrations activées par le Client.",
+          "Le Service reçoit automatiquement des informations techniques limitées provenant des navigateurs, appareils, serveurs et requêtes réseau. Nous pouvons aussi recevoir des données de la plateforme partagée de services principaux, des prestataires de paiement et d'identité ou des intégrations activées par le Client.",
         ],
       },
       {
@@ -355,8 +317,8 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         id: "device-storage",
         title: "7. Stockage sur l'appareil et utilisation hors ligne",
         paragraphs: [
-          "Le client web actuel utilise le stockage local du navigateur pour conserver un jeton d'authentification ainsi que les identifiants du tenant, de l'organisation et de l'agence sélectionnés, afin de maintenir la session et le contexte métier. Il peut aussi conserver la langue, le thème, des références d'images locales, des paramètres, brouillons opérationnels, notes, devis, données de planification, états de workflow et informations similaires. L'application web progressive peut mettre en cache des ressources pour améliorer sa fiabilité.",
-          "Les données locales peuvent rester sur un appareil jusqu'à la déconnexion, leur remplacement par l'application, leur éviction par le navigateur ou la suppression des données par l'utilisateur. Certains brouillons et caches peuvent subsister après la déconnexion. Il convient d'éviter les appareils partagés ou non administrés, de sécuriser l'appareil, d'installer les mises à jour et d'effacer les données du site avant de céder un appareil. Les clients mobiles peuvent utiliser un stockage comparable décrit dans leurs informations propres à la plateforme.",
+          "L'application actuelle utilise le stockage local du navigateur pour conserver un jeton d'authentification ainsi que les identifiants du tenant, de l'organisation et de l'agence sélectionnés, afin de maintenir la session et le contexte métier. Elle peut aussi conserver la langue, le thème, des références d'images locales, des paramètres, brouillons opérationnels, notes, devis, données de planification, états de workflow et informations similaires. L'application peut mettre en cache des ressources pour améliorer sa fiabilité.",
+          "Les données locales peuvent rester sur un appareil jusqu'à la déconnexion, leur remplacement par l'application, leur éviction par le navigateur ou la suppression des données par l'utilisateur. Certains brouillons et caches peuvent subsister après la déconnexion. Il convient d'éviter les appareils partagés ou non administrés, de sécuriser l'appareil, d'installer les mises à jour et d'effacer les données du site avant de céder un appareil. D'autres clients peuvent utiliser un stockage comparable décrit dans leurs informations propres à la plateforme.",
         ],
       },
       {
@@ -386,7 +348,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         title: "10. Conservation et suppression",
         paragraphs: [
           "Nous conservons les données personnelles uniquement pendant la durée raisonnablement nécessaire à leur finalité, à la fourniture du Service, aux instructions du Client, à la protection de la plateforme, au règlement des litiges, à l'application des accords et au respect des obligations légales, fiscales, comptables ou d'audit. La durée dépend du type de document, de l'offre, de la configuration du Client, des engagements contractuels et de la loi.",
-          "Lorsque les données ne sont plus nécessaires, elles sont supprimées, anonymisées ou isolées de l'utilisation courante. La suppression des sauvegardes et systèmes distribués peut suivre un cycle différé. Les données du navigateur ou de l'application mobile sont contrôlées depuis l'appareil et peuvent devoir être effacées séparément. Les modalités contractuelles d'export et de suppression figurent dans le Bon de commande ou l'accord de traitement des données applicable.",
+          "Lorsque les données ne sont plus nécessaires, elles sont supprimées, anonymisées ou isolées de l'utilisation courante. La suppression des sauvegardes et systèmes distribués peut suivre un cycle différé. Les données locales de l'application sont contrôlées depuis l'appareil et peuvent devoir être effacées séparément. Les modalités contractuelles d'export et de suppression figurent dans le Bon de commande ou l'accord de traitement des données applicable.",
         ],
       },
       {
@@ -409,7 +371,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         id: "cookies",
         title: "13. Cookies, stockage local et mesures d'audience",
         paragraphs: [
-          "YowSpare peut utiliser des cookies et technologies équivalentes nécessaires à la sécurité, au traitement des requêtes, à la langue, aux préférences d'affichage et au fonctionnement de l'application. L'application web actuelle utilise principalement le stockage local pour la session et le contexte produit, comme décrit ci-dessus, ainsi que des caches applicatifs pour les fonctions web progressives et hors ligne.",
+          "YowSpare peut utiliser des cookies et technologies équivalentes nécessaires à la sécurité, au traitement des requêtes, à la langue, aux préférences d'affichage et au fonctionnement de l'application. L'application actuelle utilise principalement le stockage local pour la session et le contexte produit, comme décrit ci-dessus, ainsi que des caches applicatifs pour les fonctions hors ligne.",
           "YowSpare n'utilise actuellement pas de cookies publicitaires tiers dans l'application. Si des technologies non essentielles de mesure d'audience, de publicité ou de suivi intersite sont ajoutées, cette Politique et les contrôles de consentement requis seront mis à jour avant leur utilisation lorsque le consentement est nécessaire.",
         ],
       },
@@ -430,17 +392,6 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
         ],
       },
     ],
-    relatedTitle: "Documents associés",
-    relatedBody:
-      "Consultez les conditions contractuelles du Service et la présentation de l'approche de sécurité de YowSpare.",
-    terms: "Conditions Générales d'Utilisation",
-    security: "Sécurité",
-    cookies: "Cookies et publicité",
-    contact: "Contact",
-    contactTitle: "Questions et demandes relatives à la vie privée",
-    contactBody:
-      "Contactez-nous pour exercer un droit, poser une question sur un traitement, demander des informations sur les sous-traitants ou signaler une préoccupation. N'incluez pas de mot de passe ni de données de stock sensibles dans votre premier message.",
-    contactAction: "Contacter le service confidentialité",
   },
 };
 
@@ -455,38 +406,18 @@ export default function PrivacyPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.label}</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl">{content.title}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            {content.introduction}
-          </p>
+      <LegalDocumentHero
+        eyebrow={content.label}
+        title={content.title}
+        introduction={content.introduction}
+      />
 
-          <dl className="mt-10 grid border-y border-slate-200 sm:grid-cols-3 dark:border-slate-800">
-            {[
-              [content.updatedLabel, content.updatedValue],
-              [content.versionLabel, content.versionValue],
-              [content.scopeLabel, content.scopeValue],
-            ].map(([label, value], index) => (
-              <div
-                key={label}
-                className={`py-4 sm:px-5 ${index > 0 ? "border-t border-slate-200 sm:border-l sm:border-t-0 dark:border-slate-800" : "sm:pl-0"}`}
-              >
-                <dt className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-6 py-12 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
         <div className="grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
           <aside>
             <nav aria-label={content.contents} className="lg:sticky lg:top-24">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{content.contents}</h2>
-              <ol className="mt-4 grid gap-1 border-l border-slate-200 pl-4 text-sm dark:border-slate-800 sm:grid-cols-2 lg:grid-cols-1">
+              <ol className="mt-5 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-1">
                 {navigationSections.map((section) => (
                   <li key={section.id}>
                     <a
@@ -502,9 +433,9 @@ export default function PrivacyPage() {
           </aside>
 
           <main className="min-w-0">
-            <section className="rounded-lg border border-blue-200 bg-blue-50 p-6 dark:border-blue-900 dark:bg-blue-950/30">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
+            <MarketingReveal className="border-y border-slate-200 py-8 dark:border-slate-800">
+              <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.overviewTitle}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.overviewBody}</p>
               <ul className="mt-5 grid gap-3 text-sm leading-6 text-slate-700 sm:grid-cols-2 dark:text-slate-200">
                 {content.highlights.map((highlight) => (
                   <li key={highlight} className="flex gap-3">
@@ -513,46 +444,27 @@ export default function PrivacyPage() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </MarketingReveal>
 
             {content.sections.slice(0, 2).map((section) => (
               <PrivacySectionBlock key={section.id} section={section} />
             ))}
 
-            <section id="data" className="scroll-mt-24 border-b border-slate-200 py-9 dark:border-slate-800">
+            <section id="data" className="scroll-mt-24 py-10">
               <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{content.dataTitle}</h2>
               <p className="mt-4 text-[15px] leading-7 text-slate-600 dark:text-slate-300">
                 {content.dataIntroduction}
               </p>
-              <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-                <table className="min-w-[760px] w-full border-collapse text-left text-sm">
-                  <thead className="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                    <tr>
-                      <th className="w-[21%] border-b border-r border-slate-200 px-4 py-3 font-semibold dark:border-slate-800">
-                        {content.categoryHeader}
-                      </th>
-                      <th className="w-[42%] border-b border-r border-slate-200 px-4 py-3 font-semibold dark:border-slate-800">
-                        {content.examplesHeader}
-                      </th>
-                      <th className="border-b border-slate-200 px-4 py-3 font-semibold dark:border-slate-800">
-                        {content.useHeader}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                    {content.categories.map((item) => (
-                      <tr key={item.category} className="align-top">
-                        <th className="border-r border-slate-200 px-4 py-4 font-semibold text-slate-900 dark:border-slate-800 dark:text-white">
-                          {item.category}
-                        </th>
-                        <td className="border-r border-slate-200 px-4 py-4 leading-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                          {item.examples}
-                        </td>
-                        <td className="px-4 py-4 leading-6 text-slate-600 dark:text-slate-300">{item.use}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2">
+                {content.categories.map((item) => (
+                  <article key={item.category} className="border-t border-slate-200 pt-6 dark:border-slate-800">
+                    <h3 className="text-lg font-semibold text-slate-950 dark:text-white">{item.category}</h3>
+                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.examplesHeader}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.examples}</p>
+                    <p className="mt-5 text-xs font-semibold uppercase text-blue-700 dark:text-blue-400">{content.useHeader}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.use}</p>
+                  </article>
+                ))}
               </div>
             </section>
 
@@ -560,36 +472,6 @@ export default function PrivacyPage() {
               <PrivacySectionBlock key={section.id} section={section} />
             ))}
 
-            <section className="mt-6 border-y border-slate-200 py-8 dark:border-slate-800">
-              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.relatedTitle}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.relatedBody}</p>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-                <Link href="/terms" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.terms}
-                </Link>
-                <Link href="/security" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.security}
-                </Link>
-                <Link href="/cookies" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.cookies}
-                </Link>
-                <Link href="/contact" className="text-blue-700 hover:underline dark:text-blue-400">
-                  {content.contact}
-                </Link>
-              </div>
-            </section>
-
-            <section className="mt-10 rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800">
-              <h2 className="text-xl font-semibold">{content.contactTitle}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100">{content.contactBody}</p>
-              <a
-                href="mailto:tdjotio@gmail.com"
-                className="mt-6 inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {content.contactAction}
-              </a>
-              <p className="mt-3 text-sm text-blue-100">tdjotio@gmail.com</p>
-            </section>
           </main>
         </div>
       </div>
@@ -599,7 +481,7 @@ export default function PrivacyPage() {
 
 function PrivacySectionBlock({ section }: { section: PrivacySection }) {
   return (
-    <section id={section.id} className="scroll-mt-24 border-b border-slate-200 py-9 dark:border-slate-800">
+    <section id={section.id} className="scroll-mt-24 py-10">
       <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{section.title}</h2>
       <div className="mt-4 space-y-4 text-[15px] leading-7 text-slate-600 dark:text-slate-300">
         {section.paragraphs.map((paragraph) => (

@@ -3,455 +3,315 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import MarketingBrowserFrame from "@/components/MarketingBrowserFrame";
+import MarketingPageHero from "@/components/MarketingPageHero";
+import MarketingReveal from "@/components/MarketingReveal";
 import MarketingShell from "@/components/MarketingShell";
-import WarehouseHeroScene from "@/components/WarehouseHeroScene";
 import { useT } from "@/components/i18n/useT";
 import { withAppBasePath } from "@/lib/basePath";
 
 type Language = "en" | "fr";
 
-const pageCopy = {
+const copy = {
   en: {
-    hero: {
-      label: "YowSpare inventory operations",
-      title: "Know what you have, where it is, and who approved every movement.",
-      body:
-        "YowSpare connects products, suppliers, requests, procurement, receipts, warehouses, and permissions in one accountable operating context for organizations of every kind.",
-      primary: "Start with YowSpare",
-      secondary: "Watch the product demo",
-      proof: "Built for owner-led businesses, operational teams, institutions, and multi-site organizations.",
-      sceneLabel: "Interactive 3D YowSpare warehouse with racks, bins, and stock locations",
-      facts: [
-        { label: "Access", value: "Web platform and mobile direction" },
-        { label: "Control", value: "Permission-aware actions" },
-        { label: "Continuity", value: "Selected offline workflows" },
-        { label: "Procurement", value: "Multi-currency and configurable taxes" },
-      ],
-    },
-    introduction: {
-      label: "One operating context",
-      title: "Stock becomes reliable when quantity, location, and responsibility agree",
-      body:
-        "A stock number alone does not explain why an item moved, who authorized it, where it was received, or which team needs it. YowSpare keeps those decisions connected so operators and administrators work from the same operational record.",
-      facts: [
-        { value: "Product", label: "What is being managed" },
-        { value: "Location", label: "Where each quantity sits" },
-        { value: "Authority", label: "Who may read or act" },
-        { value: "History", label: "Why the movement happened" },
-      ],
-    },
-    workflow: {
-      label: "The YowSpare difference",
-      title: "One accountable path from operational need to exact bin",
-      body:
-        "Instead of recording disconnected quantity changes, YowSpare preserves the business context across requests, decisions, purchasing, receipts, allocation, and traceability.",
-      outcome: "The result is a stock record that explains both the physical state and the decision behind it.",
-      steps: [
-        { number: "01", title: "Request", body: "Record who needs what, where, when, and for which operational reason." },
-        { number: "02", title: "Decide", body: "Apply the organization's roles and approval responsibilities before execution." },
-        { number: "03", title: "Acquire or issue", body: "Purchase, receive, transfer, reserve, or issue the authorized quantity." },
-        { number: "04", title: "Locate", body: "Split available units across exact warehouses, racks, shelves, and bins." },
-        { number: "05", title: "Trace", body: "Retain the relationship between the request, decision, document, and movement." },
-      ],
-    },
-    capabilities: {
-      label: "Connected capabilities",
-      title: "The workflows an organization needs to control stock as one system",
-      body:
-        "Each capability remains connected to organization context, user authority, and the records that precede or follow it.",
-      items: [
-        {
-          number: "01",
-          title: "Organization and access",
-          body: "Configure the enterprise, agencies, departments, employees, roles, and read or write permissions.",
-          detail: "Ownership / roles / permissions / MFA-capable authentication",
-        },
-        {
-          number: "02",
-          title: "Catalog and suppliers",
-          body: "Maintain products, categories, images, thresholds, supplier details, and commercial references.",
-          detail: "Products / categories / suppliers / files",
-        },
-        {
-          number: "03",
-          title: "Procurement and receipts",
-          body: "Prepare quotations and purchase orders, capture applicable taxes, receive goods, and post validated quantities.",
-          detail: "RFQs / quotations / POs / receipts / configurable taxation",
-        },
-        {
-          number: "04",
-          title: "Warehouse and traceability",
-          body: "Assign stock to physical positions, split quantities across bins, execute movements, and inspect history.",
-          detail: "Warehouses / racks / bins / movements / reports",
-        },
-      ],
-    },
-    conditions: {
-      label: "Operating conditions",
-      title: "Designed for the conditions in which stock work actually happens",
-      body:
-        "YowSpare treats connectivity, access control, and deployment context as operating constraints rather than marketing footnotes.",
-      items: [
-        {
-          title: "Selected offline continuity",
-          body: "Supported local workflows can preserve progress during limited connectivity, with synchronization state kept explicit when the connection returns.",
-        },
-        {
-          title: "Authority before convenience",
-          body: "The interface reflects read and write authority, while backend policies remain the security boundary for protected operations.",
-        },
-        {
-          title: "Deployment-aware commitments",
-          body: "Availability, support, retention, integrations, and service levels are confirmed for the selected plan and deployment, not assumed universally.",
-        },
-      ],
-      security: "Review security",
-      pricing: "Understand pricing",
-    },
-    audiences: {
-      label: "Built to adapt",
-      title: "One inventory discipline, different organization realities",
-      body:
-        "The organization owner defines the structure, roles, and permissions that match the business instead of inheriting fixed job titles from the software.",
-      items: [
-        {
-          title: "Owner-led businesses",
-          body: "An organization administrator can operate the complete workflow alone when the activity does not require a larger team.",
-        },
-        {
-          title: "Operational teams",
-          body: "Invite employees, organize departments, and grant only the reading and writing authority required by each responsibility.",
-        },
-        {
-          title: "Multi-site organizations",
-          body: "Coordinate agencies, warehouses, stock positions, procurement, and governance within a shared organization context.",
-        },
-      ],
-    },
-    demo: {
-      label: "Product demonstration",
-      title: "See the complete operating flow before you configure your organization",
-      body:
-        "The dedicated demonstration page is prepared for the YowSpare product video. It will present the web and mobile experience from organization setup through stock allocation and traceability.",
-      action: "Open the demo page",
-      secondary: "Talk to the team",
-      imageAlt: "YowSpare warehouse operations preview",
-    },
-    final: {
-      title: "Bring products, locations, people, and decisions into one accountable stock operation",
-      body:
-        "Create an entry account or discuss the operating scope, locations, permissions, and deployment requirements of your organization.",
-      primary: "Create an account",
-      secondary: "Discuss your organization",
-    },
+    heroTitle: "Inventory operations, from request to exact location.",
+    heroBody:
+      "Connect requests, approvals, purchasing, receipts, locations, and traceability in one accountable flow.",
+    heroPrimary: "Explore the product",
+    heroSecondary: "Book a product tour",
+    heroAlt: "YowSpare inventory operations dashboard",
+    signals: ["Organization-aware", "Role-governed", "Traceable by design"],
+    ecosystemAria: "Connected Yowyob services",
+    brandKsm: "Identity and organizations",
+    brandYowyob: "Digital ecosystem",
+    statementLabel: "A better inventory record",
+    statementTitle: "A quantity is useful only when the business can explain it.",
+    statementBody:
+      "YowSpare keeps the need, decision, supplier document, receipt, actor, and physical position connected to the resulting balance.",
+    flow: [
+      { number: "01", title: "Request" },
+      { number: "02", title: "Approve" },
+      { number: "03", title: "Procure" },
+      { number: "04", title: "Receive" },
+      { number: "05", title: "Locate" },
+    ],
+    catalogLabel: "Catalog and controls",
+    catalogTitle: "Standardize every item before it reaches stock.",
+    catalogBody:
+      "Manage products, categories, images, units, cost information, and minimum or maximum thresholds from one controlled catalog.",
+    catalogAlt: "YowSpare product catalog",
+    governanceLabel: "Organization governance",
+    governanceTitle: "Your structure defines how work moves.",
+    governanceBody:
+      "Owners configure organizations, agencies, departments, members, settings, and custom roles. Protected actions remain tied to explicit backend permissions.",
+    governanceAlt: "YowSpare enterprise and organization settings",
+    finalLabel: "Accountable inventory starts with connected context",
+    finalTitle: "Make every stock movement answerable.",
+    finalBody: "Bring your locations, roles, approval flow, and warehouse model into one operating system.",
+    finalPrimary: "Start with YowSpare",
+    finalSecondary: "Talk to the team",
   },
   fr: {
-    hero: {
-      label: "Opérations de stock YowSpare",
-      title: "Sachez ce que vous possédez, où cela se trouve et qui a approuvé chaque mouvement.",
-      body:
-        "YowSpare relie produits, fournisseurs, demandes, achats, réceptions, entrepôts et permissions dans un contexte opérationnel responsable pour tout type d'organisation.",
-      primary: "Commencer avec YowSpare",
-      secondary: "Voir la démo produit",
-      proof: "Conçu pour les activités individuelles, équipes opérationnelles, institutions et organisations multisites.",
-      sceneLabel: "Entrepôt YowSpare interactif en 3D avec racks, bacs et emplacements de stock",
-      facts: [
-        { label: "Accès", value: "Plateforme web et orientation mobile" },
-        { label: "Contrôle", value: "Actions régies par permissions" },
-        { label: "Continuité", value: "Workflows hors ligne sélectionnés" },
-        { label: "Achats", value: "Multidevise et fiscalité configurable" },
-      ],
-    },
-    introduction: {
-      label: "Un contexte opérationnel unique",
-      title: "Le stock devient fiable lorsque quantité, emplacement et responsabilité concordent",
-      body:
-        "Une quantité seule n'explique pas pourquoi un article a été déplacé, qui l'a autorisé, où il a été réceptionné ou quelle équipe en a besoin. YowSpare relie ces décisions afin que les opérateurs et administrateurs travaillent sur le même registre opérationnel.",
-      facts: [
-        { value: "Produit", label: "Ce qui est géré" },
-        { value: "Emplacement", label: "Où se trouve chaque quantité" },
-        { value: "Autorité", label: "Qui peut lire ou agir" },
-        { value: "Historique", label: "Pourquoi le mouvement existe" },
-      ],
-    },
-    workflow: {
-      label: "La différence YowSpare",
-      title: "Un parcours responsable, du besoin opérationnel jusqu'au bac exact",
-      body:
-        "Au lieu d'enregistrer des variations de quantité isolées, YowSpare conserve le contexte métier entre demandes, décisions, achats, réceptions, affectations et traçabilité.",
-      outcome: "Le registre de stock explique ainsi l'état physique et la décision qui l'a produit.",
-      steps: [
-        { number: "01", title: "Demander", body: "Consignez qui a besoin de quoi, où, quand et pour quelle raison opérationnelle." },
-        { number: "02", title: "Décider", body: "Appliquez les rôles et responsabilités d'approbation de l'organisation avant l'exécution." },
-        { number: "03", title: "Acquérir ou sortir", body: "Achetez, réceptionnez, transférez, réservez ou sortez la quantité autorisée." },
-        { number: "04", title: "Localiser", body: "Répartissez les unités entre entrepôts, racks, étagères et bacs exacts." },
-        { number: "05", title: "Tracer", body: "Conservez le lien entre la demande, la décision, le document et le mouvement." },
-      ],
-    },
-    capabilities: {
-      label: "Capacités connectées",
-      title: "Les workflows nécessaires pour contrôler le stock comme un système unique",
-      body:
-        "Chaque capacité reste liée au contexte de l'organisation, à l'autorité de l'utilisateur et aux enregistrements qui la précèdent ou la suivent.",
-      items: [
-        {
-          number: "01",
-          title: "Organisation et accès",
-          body: "Configurez l'entreprise, les agences, départements, employés, rôles et permissions de lecture ou d'écriture.",
-          detail: "Propriété / rôles / permissions / authentification compatible MFA",
-        },
-        {
-          number: "02",
-          title: "Catalogue et fournisseurs",
-          body: "Gérez produits, catégories, images, seuils, informations fournisseur et références commerciales.",
-          detail: "Produits / catégories / fournisseurs / fichiers",
-        },
-        {
-          number: "03",
-          title: "Achats et réceptions",
-          body: "Préparez devis et commandes, appliquez les taxes, réceptionnez les marchandises et intégrez les quantités validées.",
-          detail: "Appels d'offres / devis / commandes / réceptions / fiscalité configurable",
-        },
-        {
-          number: "04",
-          title: "Entrepôt et traçabilité",
-          body: "Affectez le stock aux positions physiques, répartissez les quantités, exécutez les mouvements et consultez l'historique.",
-          detail: "Entrepôts / racks / bacs / mouvements / rapports",
-        },
-      ],
-    },
-    conditions: {
-      label: "Conditions opérationnelles",
-      title: "Conçu pour les conditions réelles du travail de stock",
-      body:
-        "YowSpare traite la connectivité, le contrôle des accès et le contexte de déploiement comme des contraintes opérationnelles, et non comme de simples arguments marketing.",
-      items: [
-        {
-          title: "Continuité hors ligne sélectionnée",
-          body: "Les workflows locaux compatibles peuvent préserver le travail lorsque la connexion est limitée, avec un état de synchronisation explicite au retour du réseau.",
-        },
-        {
-          title: "L'autorité avant la commodité",
-          body: "L'interface reflète les droits de lecture et d'écriture, tandis que les politiques backend restent la frontière de sécurité des opérations protégées.",
-        },
-        {
-          title: "Engagements adaptés au déploiement",
-          body: "Disponibilité, support, conservation, intégrations et niveaux de service sont confirmés selon l'offre et le déploiement, et non supposés universels.",
-        },
-      ],
-      security: "Consulter la sécurité",
-      pricing: "Comprendre les tarifs",
-    },
-    audiences: {
-      label: "Conçu pour s'adapter",
-      title: "Une même discipline de stock, différentes réalités d'organisation",
-      body:
-        "Le propriétaire de l'organisation définit la structure, les rôles et les permissions adaptés à son activité au lieu d'hériter de fonctions imposées par le logiciel.",
-      items: [
-        {
-          title: "Activités individuelles",
-          body: "Un administrateur d'organisation peut exécuter seul l'ensemble du workflow lorsque l'activité n'exige pas une équipe plus large.",
-        },
-        {
-          title: "Équipes opérationnelles",
-          body: "Invitez les employés, structurez les départements et accordez uniquement les droits de lecture et d'écriture nécessaires à chaque responsabilité.",
-        },
-        {
-          title: "Organisations multisites",
-          body: "Coordonnez agences, entrepôts, positions de stock, achats et gouvernance dans un contexte d'organisation partagé.",
-        },
-      ],
-    },
-    demo: {
-      label: "Démonstration produit",
-      title: "Découvrez le parcours opérationnel complet avant de configurer votre organisation",
-      body:
-        "La page de démonstration dédiée est prête à accueillir la vidéo produit YowSpare. Elle présentera les expériences web et mobile, de la configuration de l'organisation à l'affectation du stock et à sa traçabilité.",
-      action: "Ouvrir la page de démo",
-      secondary: "Échanger avec l'équipe",
-      imageAlt: "Aperçu des opérations d'entrepôt YowSpare",
-    },
-    final: {
-      title: "Réunissez produits, emplacements, personnes et décisions dans une opération de stock responsable",
-      body:
-        "Créez un compte initial ou échangez sur le périmètre opérationnel, les sites, permissions et contraintes de déploiement de votre organisation.",
-      primary: "Créer un compte",
-      secondary: "Présenter votre organisation",
-    },
+    heroTitle: "Les opérations de stock, de la demande à l'emplacement exact.",
+    heroBody:
+      "Reliez demandes, approbations, achats, réceptions, emplacements et traçabilité dans un flux responsable.",
+    heroPrimary: "Découvrir le produit",
+    heroSecondary: "Réserver une visite",
+    heroAlt: "Tableau de bord des opérations de stock YowSpare",
+    signals: ["Contexte organisationnel", "Rôles maîtrisés", "Traçabilité native"],
+    ecosystemAria: "Services connectés de Yowyob",
+    brandKsm: "Identité et organisations",
+    brandYowyob: "Écosystème numérique",
+    statementLabel: "Un meilleur registre de stock",
+    statementTitle: "Une quantité n'est utile que si l'entreprise peut l'expliquer.",
+    statementBody:
+      "YowSpare conserve le besoin, la décision, le document fournisseur, la réception, l'acteur et la position physique avec le solde obtenu.",
+    flow: [
+      { number: "01", title: "Demander" },
+      { number: "02", title: "Approuver" },
+      { number: "03", title: "Acheter" },
+      { number: "04", title: "Réceptionner" },
+      { number: "05", title: "Localiser" },
+    ],
+    catalogLabel: "Catalogue et contrôles",
+    catalogTitle: "Standardisez chaque article avant son entrée en stock.",
+    catalogBody:
+      "Gérez produits, catégories, images, unités, coûts et seuils minimum ou maximum depuis un catalogue maîtrisé.",
+    catalogAlt: "Catalogue de produits YowSpare",
+    governanceLabel: "Gouvernance de l'organisation",
+    governanceTitle: "Votre structure définit la circulation du travail.",
+    governanceBody:
+      "Les propriétaires configurent organisations, agences, départements, membres, paramètres et rôles personnalisés. Les actions protégées restent liées aux permissions explicites du backend.",
+    governanceAlt: "Paramètres d'entreprise et d'organisation YowSpare",
+    finalLabel: "Un stock responsable commence par un contexte connecté",
+    finalTitle: "Rendez chaque mouvement de stock explicable.",
+    finalBody: "Réunissez vos sites, rôles, approbations et modèles d'entrepôt dans un même système opérationnel.",
+    finalPrimary: "Commencer avec YowSpare",
+    finalSecondary: "Échanger avec l'équipe",
   },
-} satisfies Record<Language, Record<string, unknown>>;
+} as const;
+
+const primaryButton =
+  "inline-flex min-h-12 items-center rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-blue-700";
+const secondaryButton =
+  "inline-flex min-h-12 items-center rounded-md border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-950 transition hover:-translate-y-0.5 hover:border-blue-500 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 
 export default function AuthClient() {
   const { lang } = useT();
   const language: Language = lang === "fr" ? "fr" : "en";
-  const content = pageCopy[language];
+  const content = copy[language];
 
   return (
     <MarketingShell>
-      <section className="relative isolate min-h-[calc(100svh-6rem)] overflow-hidden bg-white text-slate-950 sm:min-h-[calc(100svh-8rem)]">
-        <WarehouseHeroScene label={content.hero.sceneLabel} />
-        <div className="absolute inset-0 z-[2] bg-white/20" />
-        <div className="relative z-[3] mx-auto flex min-h-[calc(100svh-6rem)] max-w-6xl flex-col justify-end px-6 pb-8 pt-24 sm:min-h-[calc(100svh-8rem)] sm:pb-10 lg:px-8">
-          <div className="max-w-4xl">
-            <p className="text-sm font-semibold text-blue-700 [text-shadow:0_1px_12px_rgba(255,255,255,0.95)]">{content.hero.label}</p>
-            <h1 className="mt-4 max-w-4xl text-4xl font-bold leading-[1.08] [text-shadow:0_2px_18px_rgba(255,255,255,0.98)] sm:text-5xl lg:text-6xl">{content.hero.title}</h1>
-            <p className="mt-6 max-w-3xl text-base font-medium leading-7 text-slate-800 [text-shadow:0_1px_12px_rgba(255,255,255,0.98)] sm:text-lg">{content.hero.body}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                {content.hero.primary}
-              </Link>
-              <Link href="/demo" className="inline-flex min-h-11 items-center rounded-md border border-slate-400 bg-white/80 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                {content.hero.secondary}
-              </Link>
-            </div>
-            <p className="mt-5 max-w-3xl text-sm font-medium leading-6 text-slate-800 [text-shadow:0_1px_10px_rgba(255,255,255,0.98)]">{content.hero.proof}</p>
+      <MarketingPageHero
+        title={content.heroTitle}
+        body={content.heroBody}
+        actions={
+          <>
+            <Link href="/demo#yowspare-demo" className={primaryButton}>
+              {content.heroPrimary}<span className="ml-2" aria-hidden="true">→</span>
+            </Link>
+            <Link href="/contact" className={secondaryButton}>{content.heroSecondary}</Link>
+          </>
+        }
+        visual={
+          <MarketingReveal className="mx-auto max-w-6xl">
+            <MarketingBrowserFrame
+              src="/images/marketing/dashboard.png"
+              alt={content.heroAlt}
+              priority
+            />
+          </MarketingReveal>
+        }
+        footer={
+          <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-x-7 gap-y-3 text-xs font-semibold text-slate-600 sm:text-sm dark:text-slate-300">
+            {content.signals.map((signal) => (
+              <span key={signal} className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+                {signal}
+              </span>
+            ))}
           </div>
+        }
+      />
 
-          <dl className="mt-10 grid border-t border-slate-900/20 sm:grid-cols-2 lg:grid-cols-4">
-            {content.hero.facts.map((fact, index) => (
-              <div key={fact.label} className={`py-4 sm:px-5 ${index > 0 ? "border-t border-slate-900/15 sm:border-t-0 sm:[&:nth-child(2n+1)]:border-l-0 sm:border-l lg:[&:nth-child(2n+1)]:border-l" : "sm:pl-0"}`}>
-                <dt className="text-xs font-semibold text-blue-700 [text-shadow:0_1px_10px_rgba(255,255,255,0.98)]">{fact.label}</dt>
-                <dd className="mt-1 text-sm font-medium text-slate-800 [text-shadow:0_1px_10px_rgba(255,255,255,0.98)]">{fact.value}</dd>
+      <section
+        aria-label={content.ecosystemAria}
+        className="overflow-hidden border-b border-slate-200 bg-white py-8 dark:border-slate-800 dark:bg-slate-950"
+      >
+        <div className="mx-auto max-w-3xl overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+          <div className="ecosystem-marquee flex">
+            {[0, 1].map((group) => (
+              <div
+                key={group}
+                aria-hidden={group === 1 ? true : undefined}
+                className="flex min-w-full shrink-0 items-center justify-around gap-12 px-8"
+              >
+                <Brand src="/icons/KsmIcon.png" alt="KSM" name="KSM" role={content.brandKsm} contain />
+                <Brand src="/images/marketing/yowyob.png" alt="Yowyob" name="Yowyob" role={content.brandYowyob} wide />
               </div>
             ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:items-start">
-          <div>
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.introduction.label}</p>
-            <h2 className="mt-3 max-w-3xl text-3xl font-semibold text-slate-950 dark:text-white">{content.introduction.title}</h2>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">{content.introduction.body}</p>
           </div>
-          <dl className="grid grid-cols-2 border-y border-slate-200 dark:border-slate-800">
-            {content.introduction.facts.map((fact, index) => (
-              <div key={fact.value} className={`py-5 ${index % 2 === 1 ? "border-l border-slate-200 pl-5 dark:border-slate-800" : "pr-5"} ${index > 1 ? "border-t border-slate-200 dark:border-slate-800" : ""}`}>
-                <dt className="font-semibold text-slate-950 dark:text-white">{fact.value}</dt>
-                <dd className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{fact.label}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </section>
 
-      <section id="workflow" className="scroll-mt-20 border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
+      <section className="bg-white py-24 dark:bg-slate-950 lg:py-32">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <MarketingReveal className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)] lg:items-end">
             <div>
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.workflow.label}</p>
-              <h2 className="mt-3 text-3xl font-semibold text-slate-950 dark:text-white">{content.workflow.title}</h2>
+              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.statementLabel}</p>
+              <h2 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl dark:text-white">
+                {content.statementTitle}
+              </h2>
             </div>
-            <div>
-              <p className="text-base leading-7 text-slate-600 dark:text-slate-300">{content.workflow.body}</p>
-              <p className="mt-5 border-l-2 border-blue-600 pl-4 text-sm font-semibold leading-6 text-slate-950 dark:text-white">{content.workflow.outcome}</p>
-            </div>
-          </div>
-          <ol className="mt-10 border-y border-slate-200 lg:grid lg:grid-cols-5 dark:border-slate-800">
-            {content.workflow.steps.map((step, index) => (
-              <li key={step.number} className={`grid gap-3 border-b border-slate-200 py-5 last:border-b-0 sm:grid-cols-[3rem_10rem_minmax(0,1fr)] lg:block lg:border-b-0 lg:px-5 lg:py-6 ${index > 0 ? "lg:border-l" : "lg:pl-0"} dark:border-slate-800`}>
-                <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{step.number}</p>
-                <h3 className="font-semibold text-slate-950 lg:mt-4 dark:text-white">{step.title}</h3>
-                <p className="text-sm leading-6 text-slate-600 lg:mt-2 dark:text-slate-300">{step.body}</p>
-              </li>
-            ))}
-          </ol>
+            <p className="text-lg leading-8 text-slate-600 dark:text-slate-300">{content.statementBody}</p>
+          </MarketingReveal>
+
+          <MarketingReveal className="mt-16">
+            <InventoryFlow3D steps={content.flow} />
+          </MarketingReveal>
         </div>
       </section>
 
-      <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.capabilities.label}</p>
-          <div className="mt-3 max-w-3xl">
-            <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.capabilities.title}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.capabilities.body}</p>
-          </div>
-          <div className="mt-10 border-y border-slate-200 dark:border-slate-800">
-            {content.capabilities.items.map((item) => (
-              <article key={item.number} className="grid gap-3 border-b border-slate-200 py-6 last:border-b-0 sm:grid-cols-[3rem_14rem_minmax(0,1fr)] lg:grid-cols-[3rem_15rem_minmax(0,1fr)_17rem] sm:gap-5 dark:border-slate-800">
-                <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{item.number}</p>
-                <h3 className="font-semibold text-slate-950 dark:text-white">{item.title}</h3>
-                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
-                <p className="text-xs font-medium leading-5 text-slate-500 sm:col-start-3 lg:col-start-auto dark:text-slate-400">{item.detail}</p>
-              </article>
-            ))}
-          </div>
+      <section className="bg-white py-24 dark:bg-slate-950 lg:py-32">
+        <div className="mx-auto max-w-7xl space-y-24 px-6 lg:space-y-32 lg:px-8">
+          <Feature
+            label={content.catalogLabel}
+            title={content.catalogTitle}
+            body={content.catalogBody}
+            src="/images/marketing/catalog.png"
+            alt={content.catalogAlt}
+          />
+          <Feature
+            label={content.governanceLabel}
+            title={content.governanceTitle}
+            body={content.governanceBody}
+            src="/images/marketing/enterprise.png"
+            alt={content.governanceAlt}
+            reverse
+          />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
-          <div>
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.conditions.label}</p>
-            <h2 className="mt-3 text-3xl font-semibold text-slate-950 dark:text-white">{content.conditions.title}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.conditions.body}</p>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-              <Link href="/security" className="text-blue-700 hover:underline dark:text-blue-400">{content.conditions.security}</Link>
-              <Link href="/pricing" className="text-blue-700 hover:underline dark:text-blue-400">{content.conditions.pricing}</Link>
-            </div>
+      <section className="bg-white py-24 dark:bg-slate-950 lg:py-32">
+        <MarketingReveal className="mx-auto max-w-5xl px-6 text-center lg:px-8">
+          <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.finalLabel}</p>
+          <h2 className="mt-5 text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl dark:text-white">{content.finalTitle}</h2>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">{content.finalBody}</p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link href="/register" className={primaryButton}>{content.finalPrimary}</Link>
+            <Link href="/contact" className={secondaryButton}>{content.finalSecondary}</Link>
           </div>
-          <div className="border-t border-slate-200 dark:border-slate-800">
-            {content.conditions.items.map((item) => (
-              <article key={item.title} className="grid gap-3 border-b border-slate-200 py-6 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 dark:border-slate-800">
-                <h3 className="font-semibold text-slate-950 dark:text-white">{item.title}</h3>
-                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-slate-200 bg-slate-950 text-white dark:border-slate-800">
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <p className="text-sm font-semibold text-blue-300">{content.audiences.label}</p>
-          <div className="mt-3 max-w-3xl">
-            <h2 className="text-3xl font-semibold">{content.audiences.title}</h2>
-            <p className="mt-4 text-base leading-7 text-slate-300">{content.audiences.body}</p>
-          </div>
-          <div className="mt-10 grid border-y border-slate-700 md:grid-cols-3">
-            {content.audiences.items.map((item, index) => (
-              <article key={item.title} className={`py-6 md:px-6 ${index > 0 ? "border-t border-slate-700 md:border-l md:border-t-0" : "md:pl-0"}`}>
-                <h3 className="font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-300">{item.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-        <div className="grid overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-white lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] dark:border-slate-800">
-          <div className="relative min-h-72 lg:min-h-[26rem]">
-            <Image src={withAppBasePath("/icons/yowspare_3d_hero.png")} alt={content.demo.imageAlt} fill loading="eager" sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" />
-            <div className="absolute inset-0 bg-slate-950/35" />
-          </div>
-          <div className="flex flex-col justify-center p-7 sm:p-10">
-            <p className="text-sm font-semibold text-blue-300">{content.demo.label}</p>
-            <h2 className="mt-3 text-3xl font-semibold">{content.demo.title}</h2>
-            <p className="mt-4 text-sm leading-6 text-slate-300">{content.demo.body}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/demo" className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500">{content.demo.action}</Link>
-              <Link href="/contact" className="inline-flex min-h-11 items-center rounded-md border border-slate-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-slate-400">{content.demo.secondary}</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pb-16 lg:px-8 lg:pb-20">
-        <div className="rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-            <div>
-              <h2 className="max-w-3xl text-2xl font-semibold">{content.final.title}</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-blue-100">{content.final.body}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex min-h-11 items-center rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100">{content.final.primary}</Link>
-              <Link href="/contact" className="inline-flex min-h-11 items-center rounded-md border border-blue-300 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600">{content.final.secondary}</Link>
-            </div>
-          </div>
-        </div>
+        </MarketingReveal>
       </section>
     </MarketingShell>
+  );
+}
+
+function Brand({
+  src,
+  alt,
+  name,
+  role,
+  contain = false,
+  wide = false,
+}: {
+  src: string;
+  alt: string;
+  name: string;
+  role: string;
+  contain?: boolean;
+  wide?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <Image
+        src={withAppBasePath(src)}
+        alt={alt}
+        width={wide ? 72 : 44}
+        height={44}
+        className={wide ? "h-11 w-[72px] object-contain" : `h-11 w-11 ${contain ? "object-contain" : "rounded-full object-cover"}`}
+      />
+      <div>
+        <p className="font-bold text-slate-950 dark:text-white">{name}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{role}</p>
+      </div>
+    </div>
+  );
+}
+
+function InventoryFlow3D({
+  steps,
+}: {
+  steps: ReadonlyArray<{ readonly number: string; readonly title: string }>;
+}) {
+  return (
+    <div data-testid="inventory-flow-3d" className="relative overflow-hidden rounded-2xl bg-slate-950 px-6 py-12 shadow-[0_28px_80px_rgba(15,23,42,0.2)] sm:px-8 lg:px-10">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(59,130,246,0.2)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.2)_1px,transparent_1px)] [background-size:32px_32px]"
+      />
+      <ol className="relative grid gap-11 md:grid-cols-5 md:gap-8" style={{ perspective: "1200px" }}>
+        {steps.map((step, index) => (
+          <li key={step.number} className="relative flex flex-col items-center">
+            <div className="relative w-full max-w-44">
+              <div aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-2 rounded-xl bg-blue-950" />
+              <div
+                className="relative flex min-h-32 flex-col justify-between rounded-xl border border-blue-300/50 bg-gradient-to-br from-blue-500 to-blue-800 p-5 text-white shadow-[0_18px_35px_rgba(37,99,235,0.3)]"
+                style={{
+                  transform: `rotateX(8deg) rotateY(${index % 2 === 0 ? "-7deg" : "7deg"})`,
+                  transformStyle: "preserve-3d",
+                }}
+              >
+                <span className="text-sm font-bold text-orange-300">{step.number}</span>
+                <span className="mt-6 text-xl font-bold tracking-tight">{step.title}</span>
+              </div>
+            </div>
+            {index < steps.length - 1 ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-7 top-10 hidden text-4xl font-black text-orange-400 md:block"
+                >
+                  ➜
+                </span>
+                <span aria-hidden="true" className="mt-5 text-3xl font-black text-orange-400 md:hidden">
+                  ↓
+                </span>
+              </>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Feature({
+  label,
+  title,
+  body,
+  src,
+  alt,
+  reverse = false,
+}: {
+  label: string;
+  title: string;
+  body: string;
+  src: string;
+  alt: string;
+  reverse?: boolean;
+}) {
+  return (
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:items-center">
+      <MarketingReveal className={reverse ? "lg:order-2" : ""}>
+        <MarketingBrowserFrame src={src} alt={alt} imageClassName="object-cover object-left sm:object-contain" />
+      </MarketingReveal>
+      <MarketingReveal className={reverse ? "lg:order-1" : ""} delay={100}>
+        <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{label}</p>
+        <h2 className="mt-4 text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl dark:text-white">{title}</h2>
+        <p className="mt-6 text-base leading-7 text-slate-600 dark:text-slate-300">{body}</p>
+      </MarketingReveal>
+    </div>
   );
 }

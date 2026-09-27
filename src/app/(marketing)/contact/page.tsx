@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 
 import { useT } from "@/components/i18n/useT";
-import { withAppBasePath } from "@/lib/basePath";
+import MarketingPageHero from "@/components/MarketingPageHero";
+import MarketingReveal from "@/components/MarketingReveal";
 import { YOWSPARE_CONTACT_EMAIL } from "@/lib/company";
 
 type Language = "en" | "fr";
@@ -40,16 +40,10 @@ const inputClassName =
 
 const copy = {
   en: {
-    label: "Contact",
-    title: "Contact YowSpare",
+    label: "YowSpare / Contact",
+    title: "Tell us what your operation needs next.",
     introduction:
       "Route your question to the right team for product evaluation, customer support, partnerships, contracts, privacy, or careers.",
-    availabilityLabel: "Operating timezone",
-    availabilityValue: "UTC+1 with international coordination",
-    responseLabel: "Response expectations",
-    responseValue: "Based on request type and plan",
-    locationLabel: "Market scope",
-    locationValue: "International",
     formTitle: "Prepare your message",
     formBody:
       "Complete the details below. YowSpare will open a prepared email in your default email application so you can review it before sending.",
@@ -93,26 +87,6 @@ const copy = {
     safetyTitle: "Protect sensitive information",
     safetyBody:
       "Never send passwords, MFA codes, access tokens, API keys, client secrets, banking PINs, or complete confidential records. Remove sensitive values from screenshots and logs.",
-    nextTitle: "What happens next",
-    nextSteps: [
-      {
-        number: "1",
-        title: "Triage",
-        body: "Your request is routed by topic and reviewed for the information needed to proceed.",
-      },
-      {
-        number: "2",
-        title: "Clarification",
-        body: "The responsible team may ask for scoped technical, commercial, or operational context.",
-      },
-      {
-        number: "3",
-        title: "Next action",
-        body: "You receive a proposed meeting, troubleshooting step, document request, or written answer.",
-      },
-    ],
-    responseNotice:
-      "Support targets and escalation channels are governed by the applicable subscription plan, Order Form, or service-level agreement.",
     enterpriseTitle: "Evaluating YowSpare for your organization?",
     enterpriseBody:
       "Tell us how you currently manage stock, the number of locations and users involved, your deployment constraints, and the decision timeline.",
@@ -121,16 +95,10 @@ const copy = {
     privacyAction: "Read the Privacy Policy",
   },
   fr: {
-    label: "Contact",
-    title: "Contacter YowSpare",
+    label: "YowSpare / Contact",
+    title: "Parlez-nous de la prochaine étape de vos opérations.",
     introduction:
       "Orientez votre demande vers la bonne équipe pour une évaluation produit, le support client, un partenariat, un contrat, la confidentialité ou les carrières.",
-    availabilityLabel: "Fuseau de travail",
-    availabilityValue: "UTC+1 avec coordination internationale",
-    responseLabel: "Délai de réponse",
-    responseValue: "Selon le type de demande et l'offre",
-    locationLabel: "Périmètre de marché",
-    locationValue: "International",
     formTitle: "Préparer votre message",
     formBody:
       "Complétez les informations ci-dessous. YowSpare ouvrira un courrier préparé dans votre application de messagerie afin que vous puissiez le vérifier avant l'envoi.",
@@ -174,26 +142,6 @@ const copy = {
     safetyTitle: "Protégez les informations sensibles",
     safetyBody:
       "N'envoyez jamais de mot de passe, code MFA, jeton d'accès, clé API, secret client, code bancaire ou document confidentiel complet. Masquez les valeurs sensibles dans les captures et journaux.",
-    nextTitle: "Étapes suivantes",
-    nextSteps: [
-      {
-        number: "1",
-        title: "Qualification",
-        body: "Votre demande est orientée par sujet et vérifiée afin d'identifier les informations nécessaires.",
-      },
-      {
-        number: "2",
-        title: "Clarification",
-        body: "L'équipe responsable peut demander un contexte technique, commercial ou opérationnel ciblé.",
-      },
-      {
-        number: "3",
-        title: "Action suivante",
-        body: "Vous recevez une proposition de réunion, une étape de dépannage, une demande de document ou une réponse écrite.",
-      },
-    ],
-    responseNotice:
-      "Les objectifs de support et les canaux d'escalade sont régis par l'offre, le Bon de commande ou l'accord de niveau de service applicable.",
     enterpriseTitle: "Vous évaluez YowSpare pour votre organisation ?",
     enterpriseBody:
       "Décrivez votre gestion actuelle du stock, le nombre de sites et d'utilisateurs, vos contraintes de déploiement et le calendrier de décision.",
@@ -265,50 +213,24 @@ export default function ContactPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Image
-              src={withAppBasePath("/icons/yowspare-pwa-v5-192.png")}
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 rounded-full"
-            />
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.label as string}</p>
-          </div>
-          <h1 className="mt-5 max-w-4xl text-4xl font-bold sm:text-5xl">{content.title as string}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-            {content.introduction as string}
-          </p>
+      <MarketingPageHero
+        eyebrow={content.label as string}
+        title={content.title as string}
+        body={content.introduction as string}
+        align="left"
+        compact
+      />
 
-          <dl className="mt-10 grid border-y border-slate-200 sm:grid-cols-3 dark:border-slate-800">
-            {[
-              [content.availabilityLabel, content.availabilityValue],
-              [content.responseLabel, content.responseValue],
-              [content.locationLabel, content.locationValue],
-            ].map(([label, value], index) => (
-              <div
-                key={label as string}
-                className={`py-4 sm:px-5 ${index > 0 ? "border-t border-slate-200 sm:border-l sm:border-t-0 dark:border-slate-800" : "sm:pl-0"}`}
-              >
-                <dt className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{label as string}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">{value as string}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-6 py-12 lg:px-8 lg:py-16">
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-labelledby="contact-form-title">
+      <main className="bg-[#eef5f7] dark:bg-slate-900">
+        <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+        <MarketingReveal className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <section aria-labelledby="contact-form-title" className="rounded-lg bg-white p-6 shadow-[0_24px_70px_rgba(15,23,42,0.08)] dark:bg-slate-950 sm:p-10">
             <h2 id="contact-form-title" className="text-2xl font-semibold text-slate-950 dark:text-white">
               {content.formTitle as string}
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">{content.formBody as string}</p>
 
-            <form onSubmit={handleSubmit} className="mt-8 border-t border-slate-200 pt-7 dark:border-slate-800">
+            <form onSubmit={handleSubmit} className="mt-9">
               <div className="grid gap-6 sm:grid-cols-2">
                 <Field label={content.name as string} requiredLabel={content.required as string} htmlFor="contact-name">
                   <input
@@ -420,9 +342,9 @@ export default function ContactPage() {
             <div className="lg:sticky lg:top-24">
               <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.routesTitle as string}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.routesBody as string}</p>
-              <div className="mt-6 border-t border-slate-200 dark:border-slate-800">
+              <div className="mt-8 space-y-7">
                 {(content.routes as Array<{ title: string; email: string; body: string }>).map((route) => (
-                  <section key={route.email} className="border-b border-slate-200 py-5 dark:border-slate-800">
+                  <section key={route.email}>
                     <h3 className="text-sm font-semibold text-slate-950 dark:text-white">{route.title}</h3>
                     <a href={`mailto:${route.email}`} className="mt-2 block break-all text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400">
                       {route.email}
@@ -433,13 +355,13 @@ export default function ContactPage() {
               </div>
             </div>
           </aside>
-        </div>
+        </MarketingReveal>
 
-        <section className="mt-16 grid gap-8 border-y border-slate-200 py-10 lg:grid-cols-2 dark:border-slate-800">
+        <MarketingReveal className="mt-20 grid gap-12 bg-slate-950 p-7 text-white lg:grid-cols-2 lg:p-10">
           <div>
-            <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{content.supportTitle as string}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.supportBody as string}</p>
-            <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <h2 className="text-xl font-semibold text-white">{content.supportTitle as string}</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-300">{content.supportBody as string}</p>
+            <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-300">
               {(content.supportItems as string[]).map((item) => (
                 <li key={item} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-3">
                   <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-600" />
@@ -448,31 +370,19 @@ export default function ContactPage() {
               ))}
             </ul>
           </div>
-          <aside className="rounded-lg border border-slate-200 p-6 dark:border-slate-800">
-            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">{content.safetyTitle as string}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{content.safetyBody as string}</p>
+          <aside className="lg:pl-10">
+            <h2 className="text-lg font-semibold text-white">{content.safetyTitle as string}</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-300">{content.safetyBody as string}</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold">
-              <Link href="/help" className="text-blue-700 hover:underline dark:text-blue-400">{content.helpAction as string}</Link>
-              <Link href="/privacy" className="text-blue-700 hover:underline dark:text-blue-400">{content.privacyAction as string}</Link>
+              <Link href="/help" className="text-blue-300 hover:underline">{content.helpAction as string}</Link>
+              <Link href="/privacy" className="text-blue-300 hover:underline">{content.privacyAction as string}</Link>
             </div>
           </aside>
-        </section>
+        </MarketingReveal>
 
-        <section className="py-16">
-          <h2 className="text-2xl font-semibold text-slate-950 dark:text-white">{content.nextTitle as string}</h2>
-          <ol className="mt-8 grid border-y border-slate-200 md:grid-cols-3 dark:border-slate-800">
-            {(content.nextSteps as Array<{ number: string; title: string; body: string }>).map((step, index) => (
-              <li key={step.number} className={`py-6 md:px-6 ${index > 0 ? "border-t border-slate-200 md:border-l md:border-t-0 dark:border-slate-800" : "md:pl-0"}`}>
-                <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{step.number}</p>
-                <h3 className="mt-3 font-semibold text-slate-950 dark:text-white">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-5 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">{content.responseNotice as string}</p>
-        </section>
-
-        <section className="rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
+        </div>
+        <section className="bg-blue-700 px-6 py-20 text-white lg:py-24">
+          <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div>
               <h2 className="text-2xl font-semibold">{content.enterpriseTitle as string}</h2>
@@ -484,6 +394,7 @@ export default function ContactPage() {
             >
               {content.enterpriseAction as string}
             </a>
+          </div>
           </div>
         </section>
       </main>

@@ -191,32 +191,6 @@ const copy = {
         body: "Connectivity, devices, offline requirements, integrations, data migration, and service expectations.",
       },
     ],
-    processLabel: "Commercial process",
-    processTitle: "From evaluation to an accountable activation",
-    processBody:
-      "Paid access should begin with a shared understanding of what the organization is buying and how it will be operated.",
-    process: [
-      {
-        number: "1",
-        title: "Discovery",
-        body: "Describe the stock model, users, locations, current tools, constraints, and decision timeline.",
-      },
-      {
-        number: "2",
-        title: "Scope confirmation",
-        body: "YowSpare aligns the plan, enabled capabilities, deployment assumptions, onboarding, and support expectations.",
-      },
-      {
-        number: "3",
-        title: "Commercial agreement",
-        body: "The applicable Order Form or subscription confirmation records pricing, currency, taxes, term, and commitments.",
-      },
-      {
-        number: "4",
-        title: "Activation and onboarding",
-        body: "The organization configures its structure, access model, operational data, and rollout sequence.",
-      },
-    ],
     faqLabel: "Pricing questions",
     faqTitle: "Details procurement teams usually need",
     faqBody:
@@ -240,7 +214,7 @@ const copy = {
       {
         question: "Is every feature available offline?",
         answer:
-          "No. Selected workflows can continue with local data, but support varies by browser or mobile device, workflow, configuration, and synchronization state. Critical operations may require a live connection.",
+          "No. Selected workflows can continue with local data, but support varies by device, workflow, configuration, and synchronization state. Critical operations may require a live connection.",
       },
       {
         question: "Are integrations and migration included?",
@@ -444,32 +418,6 @@ const copy = {
         body: "Connectivité, appareils, hors ligne, intégrations, migration des données et attentes de service.",
       },
     ],
-    processLabel: "Processus commercial",
-    processTitle: "De l'évaluation à une activation responsable",
-    processBody:
-      "L'accès payant doit commencer par une compréhension commune de ce que l'organisation achète et de la manière dont elle l'exploitera.",
-    process: [
-      {
-        number: "1",
-        title: "Découverte",
-        body: "Décrivez le modèle de stock, les utilisateurs, sites, outils actuels, contraintes et calendrier de décision.",
-      },
-      {
-        number: "2",
-        title: "Confirmation du périmètre",
-        body: "YowSpare aligne l'offre, les capacités activées, les hypothèses de déploiement, l'accompagnement et les attentes de support.",
-      },
-      {
-        number: "3",
-        title: "Accord commercial",
-        body: "Le Bon de commande ou la confirmation d'abonnement consigne le prix, la devise, les taxes, la durée et les engagements.",
-      },
-      {
-        number: "4",
-        title: "Activation et mise en route",
-        body: "L'organisation configure sa structure, son modèle d'accès, ses données opérationnelles et sa séquence de déploiement.",
-      },
-    ],
     faqLabel: "Questions tarifaires",
     faqTitle: "Les précisions généralement attendues par les équipes achats",
     faqBody:
@@ -493,7 +441,7 @@ const copy = {
       {
         question: "Toutes les fonctionnalités sont-elles disponibles hors ligne ?",
         answer:
-          "Non. Certains workflows peuvent continuer avec des données locales, mais la compatibilité varie selon le navigateur ou l'appareil mobile, le workflow, la configuration et l'état de synchronisation. Des opérations critiques peuvent exiger une connexion active.",
+          "Non. Certains workflows peuvent continuer avec des données locales, mais la compatibilité varie selon l'appareil, le workflow, la configuration et l'état de synchronisation. Des opérations critiques peuvent exiger une connexion active.",
       },
       {
         question: "Les intégrations et la migration sont-elles incluses ?",
@@ -716,25 +664,6 @@ export default function PricingPage() {
                 </article>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
-            <div>
-              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.processLabel}</p>
-              <h2 className="mt-3 text-3xl font-semibold text-slate-950 dark:text-white">{content.processTitle}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.processBody}</p>
-            </div>
-            <ol className="border-t border-slate-200 dark:border-slate-800">
-              {content.process.map((step) => (
-                <li key={step.number} className="grid gap-3 border-b border-slate-200 py-6 sm:grid-cols-[2rem_11rem_minmax(0,1fr)] sm:gap-5 dark:border-slate-800">
-                  <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{step.number}</p>
-                  <h3 className="font-semibold text-slate-950 dark:text-white">{step.title}</h3>
-                  <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{step.body}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 

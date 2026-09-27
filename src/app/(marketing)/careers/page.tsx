@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import MarketingPageHero from "@/components/MarketingPageHero";
 import { useT } from "@/components/i18n/useT";
 import { withAppBasePath } from "@/lib/basePath";
 
@@ -35,14 +36,14 @@ const talentProfiles: TalentProfile[] = [
   {
     id: "product-engineer",
     teamId: "engineering",
-    title: { en: "Product Engineer, Web Platform", fr: "Ingénieur produit, plateforme web" },
+    title: { en: "Product Engineer, Platform", fr: "Ingénieur produit, plateforme" },
     summary: {
-      en: "Build dependable inventory workflows across the YowSpare web experience and its offline-capable application layer.",
-      fr: "Construire des workflows de stock fiables dans l'expérience web YowSpare et sa couche applicative capable de fonctionner hors ligne.",
+      en: "Build dependable inventory workflows across YowSpare and its offline-capable application layer.",
+      fr: "Construire des workflows de stock fiables dans YowSpare et sa couche applicative capable de fonctionner hors ligne.",
     },
     expertise: {
-      en: ["React", "Next.js", "TypeScript", "Accessible UI", "Offline web applications"],
-      fr: ["React", "Next.js", "TypeScript", "Interfaces accessibles", "Applications web hors ligne"],
+      en: ["React", "Next.js", "TypeScript", "Accessible UI", "Offline-capable applications"],
+      fr: ["React", "Next.js", "TypeScript", "Interfaces accessibles", "Applications avec mode hors ligne"],
     },
     outcomes: {
       en: [
@@ -52,7 +53,7 @@ const talentProfiles: TalentProfile[] = [
       ],
       fr: [
         "Transformer des besoins complexes d'entrepôt, d'achat et d'administration en workflows produit clairs.",
-        "Améliorer la fiabilité du frontend, les temps de chargement, l'adaptation mobile et le retour de synchronisation hors ligne.",
+        "Améliorer la fiabilité du frontend, les temps de chargement, l'adaptation responsive et le retour de synchronisation hors ligne.",
         "Maintenir un contrôle d'accès cohérent entre la navigation, les pages et les actions d'écriture.",
       ],
     },
@@ -203,7 +204,7 @@ const copy = {
       {
         number: "02",
         title: "Resilient access",
-        body: "Make web and mobile work useful under constrained networks without hiding synchronization risk.",
+        body: "Keep the product useful under constrained networks without hiding synchronization risk.",
       },
       {
         number: "03",
@@ -253,31 +254,6 @@ const copy = {
     outcomes: "What you would help deliver",
     fit: "Signals of a strong fit",
     expressInterest: "Express interest",
-    processTitle: "A focused, respectful hiring process",
-    processBody:
-      "The exact sequence may vary by role and seniority. We communicate material changes before asking candidates to invest additional time.",
-    process: [
-      {
-        number: "1",
-        title: "Application review",
-        body: "We review relevant work, context, availability, and alignment with the profile rather than relying on credentials alone.",
-      },
-      {
-        number: "2",
-        title: "Working conversation",
-        body: "A structured discussion covers your experience, our operating problems, and mutual expectations.",
-      },
-      {
-        number: "3",
-        title: "Practical assessment",
-        body: "Where useful, we discuss a work sample or a bounded exercise. We do not use unpaid candidate work in production.",
-      },
-      {
-        number: "4",
-        title: "Final alignment",
-        body: "Leadership confirms scope, working arrangement, compensation, start conditions, and a written decision.",
-      },
-    ],
     candidateTitle: "Candidate commitments",
     candidateItems: [
       "We assess candidates on role-relevant capability, judgment, communication, and demonstrated work.",
@@ -315,7 +291,7 @@ const copy = {
       {
         number: "02",
         title: "Accès résilient",
-        body: "Rendre le web et le mobile utiles avec un réseau contraint, sans masquer les risques de synchronisation.",
+        body: "Maintenir le produit utile avec un réseau contraint, sans masquer les risques de synchronisation.",
       },
       {
         number: "03",
@@ -365,31 +341,6 @@ const copy = {
     outcomes: "Ce que vous contribueriez à livrer",
     fit: "Signaux d'une bonne adéquation",
     expressInterest: "Manifester son intérêt",
-    processTitle: "Un recrutement ciblé et respectueux",
-    processBody:
-      "La séquence exacte peut varier selon le rôle et le niveau. Nous communiquons toute modification importante avant de demander davantage de temps aux candidats.",
-    process: [
-      {
-        number: "1",
-        title: "Étude de candidature",
-        body: "Nous examinons les travaux pertinents, le contexte, la disponibilité et l'adéquation au profil, sans nous limiter aux diplômes.",
-      },
-      {
-        number: "2",
-        title: "Échange de travail",
-        body: "Une discussion structurée couvre votre expérience, nos problèmes opérationnels et les attentes mutuelles.",
-      },
-      {
-        number: "3",
-        title: "Évaluation pratique",
-        body: "Si nécessaire, nous discutons d'un travail existant ou d'un exercice limité. Aucun travail candidat non rémunéré n'est utilisé en production.",
-      },
-      {
-        number: "4",
-        title: "Alignement final",
-        body: "La direction confirme le périmètre, les modalités de travail, la rémunération, les conditions de début et une décision écrite.",
-      },
-    ],
     candidateTitle: "Nos engagements envers les candidats",
     candidateItems: [
       "Nous évaluons les compétences pertinentes, le jugement, la communication et les réalisations démontrées.",
@@ -420,40 +371,40 @@ export default function CareersPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="relative isolate flex min-h-[min(68svh,620px)] items-end overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
-        <Image
-          src={withAppBasePath("/icons/yowspare_3d_hero.png")}
-          alt={content.heroImageAlt as string}
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover object-center"
-        />
-        <div className="absolute inset-0 -z-10 bg-slate-950/72" />
-        <div className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-300">{content.heroLabel as string}</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold sm:text-5xl lg:text-6xl">
-            {content.heroTitle as string}
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">
-            {content.heroBody as string}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+      <MarketingPageHero
+        eyebrow={content.heroLabel as string}
+        title={content.heroTitle as string}
+        body={content.heroBody as string}
+        align="left"
+        actions={
+          <>
             <a
               href="#opportunities"
-              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {content.explore as string}
             </a>
             <a
               href="#hiring-process"
-              className="inline-flex min-h-11 items-center rounded-md border border-white/60 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             >
               {content.processLink as string}
             </a>
+          </>
+        }
+        visual={
+          <div className="relative aspect-[16/7] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900">
+            <Image
+              src={withAppBasePath("/images/yowspare-product-aisle-v1.webp")}
+              alt={content.heroImageAlt as string}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1216px"
+              className="object-cover object-center"
+            />
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main>
         <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
@@ -583,24 +534,6 @@ export default function CareersPage() {
                 </details>
               );
             })}
-          </div>
-        </section>
-
-        <section id="hiring-process" className="scroll-mt-20 border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <div className="max-w-3xl">
-              <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.processTitle as string}</h2>
-              <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.processBody as string}</p>
-            </div>
-            <ol className="mt-10 grid border-y border-slate-200 md:grid-cols-4 dark:border-slate-800">
-              {(content.process as Array<{ number: string; title: string; body: string }>).map((step, index) => (
-                <li key={step.number} className={`py-6 md:px-6 ${index > 0 ? "border-t border-slate-200 md:border-l md:border-t-0 dark:border-slate-800" : "md:pl-0"}`}>
-                  <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{step.number}</p>
-                  <h3 className="mt-3 font-semibold text-slate-950 dark:text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{step.body}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 

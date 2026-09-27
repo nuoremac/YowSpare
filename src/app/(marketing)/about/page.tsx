@@ -3,6 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import MarketingBrowserFrame from "@/components/MarketingBrowserFrame";
+import MarketingPageHero from "@/components/MarketingPageHero";
+import MarketingReveal from "@/components/MarketingReveal";
 import { useT } from "@/components/i18n/useT";
 import { withAppBasePath } from "@/lib/basePath";
 import { YOWYOB_WEBSITE_URL } from "@/lib/company";
@@ -11,10 +14,10 @@ type Language = "en" | "fr";
 
 const copy = {
   en: {
-    heroLabel: "About",
-    heroTitle: "YowSpare",
+    heroLabel: "YowSpare / About",
+    heroTitle: "Inventory should make every movement explainable.",
     heroBody:
-      "A web and mobile inventory management platform designed to help organizations keep products, stock movements, procurement, warehouses, and responsibilities connected, even when network conditions are inconsistent.",
+      "An inventory platform that keeps products, movements, procurement, warehouses, and responsibilities connected, even when network conditions are inconsistent.",
     heroImageAlt: "A digitally coordinated warehouse and inventory operation",
     explore: "Explore the platform",
     contact: "Talk to the team",
@@ -26,7 +29,7 @@ const copy = {
     facts: [
       { label: "Idea and conception", value: "2025" },
       { label: "Development", value: "2026" },
-      { label: "Product", value: "Web and mobile" },
+      { label: "Product", value: "Connected platform" },
       { label: "Scope", value: "Enterprise inventory" },
     ],
     problemLabel: "Why YowSpare exists",
@@ -35,7 +38,7 @@ const copy = {
       "Organizations often distribute stock information across spreadsheets, paper records, isolated applications, personal messages, and local knowledge. The result is not only inaccurate quantities. Teams also lose the context behind receipts, requests, approvals, locations, supplier decisions, and accountability.",
     responseTitle: "Our product response",
     responseBody:
-      "YowSpare connects the stock lifecycle in one operational workspace. Administrators configure the organization and permissions; teams manage products, suppliers, requests, purchases, receipts, warehouse positions, movements, and reports; web and mobile clients provide access appropriate to the user's context.",
+      "YowSpare connects the stock lifecycle in one operational workspace. Administrators configure the organization and permissions while teams manage products, suppliers, requests, purchases, receipts, warehouse positions, movements, and reports.",
     principlesLabel: "Product principles",
     principlesTitle: "Built around operational truth",
     principlesBody:
@@ -79,7 +82,7 @@ const copy = {
       {
         number: "03",
         title: "Operational access",
-        body: "Web and mobile experiences present the right context and support selected offline work with explicit synchronization behavior.",
+        body: "The platform presents the right context and supports selected offline work with explicit synchronization behavior.",
       },
     ],
     storyLabel: "Company story",
@@ -90,12 +93,12 @@ const copy = {
       {
         year: "2025",
         phase: "Idea and conception",
-        body: "Definition of the inventory-management problem, target users, functional scope, web and mobile direction, offline-first objective, organization model, and core workflow concepts.",
+        body: "Definition of the inventory-management problem, target users, functional scope, offline-first objective, organization model, and core workflow concepts.",
       },
       {
         year: "2026",
         phase: "Development",
-        body: "Implementation of the YowSpare web and mobile products, integration with the shared enterprise core-services platform, and progressive validation of organization, stock, procurement, warehouse, and access-control workflows.",
+        body: "Implementation of YowSpare, integration with the shared enterprise core-services platform, and progressive validation of organization, stock, procurement, warehouse, and access-control workflows.",
       },
     ],
     founderLabel: "Founder and leadership",
@@ -106,9 +109,6 @@ const copy = {
     founderBodyTwo:
       "Under his leadership, YowSpare is being developed as a focused inventory platform with a clear standard: product claims, technical decisions, and commercial commitments must remain understandable, defensible, and aligned with the system that customers actually use.",
     founderCompanyLink: "Visit Yowyob Inc. Ltd",
-    pointOfViewTitle: "Designed for operational realities across markets",
-    pointOfViewBody:
-      "YowSpare takes variable connectivity, multilingual teams, device constraints, local currencies, and diverse organization structures seriously. These realities inform the product without limiting it to one country, one industry, or one type of stock.",
     ctaTitle: "See how YowSpare brings inventory operations together",
     ctaBody:
       "Explore the product experience or contact the team to discuss an organization, deployment, or partnership requirement.",
@@ -116,10 +116,10 @@ const copy = {
     ctaSecondary: "Contact us",
   },
   fr: {
-    heroLabel: "À propos",
-    heroTitle: "YowSpare",
+    heroLabel: "YowSpare / À propos",
+    heroTitle: "Chaque mouvement de stock doit pouvoir être expliqué.",
     heroBody:
-      "Une plateforme web et mobile de gestion de stock conçue pour aider les organisations à relier les produits, mouvements, achats, entrepôts et responsabilités, même lorsque la connexion réseau est instable.",
+      "Une plateforme de gestion de stock qui relie les produits, mouvements, achats, entrepôts et responsabilités, même lorsque la connexion réseau est instable.",
     heroImageAlt: "Un entrepôt et ses opérations de stock coordonnés numériquement",
     explore: "Explorer la plateforme",
     contact: "Échanger avec l'équipe",
@@ -131,7 +131,7 @@ const copy = {
     facts: [
       { label: "Idée et conception", value: "2025" },
       { label: "Développement", value: "2026" },
-      { label: "Produit", value: "Web et mobile" },
+      { label: "Produit", value: "Plateforme connectée" },
       { label: "Périmètre", value: "Stock d'entreprise" },
     ],
     problemLabel: "Pourquoi YowSpare existe",
@@ -140,7 +140,7 @@ const copy = {
       "Les organisations répartissent souvent leurs informations de stock entre des tableurs, documents papier, applications isolées, messages personnels et connaissances informelles. Le problème ne concerne pas uniquement les quantités. Les équipes perdent aussi le contexte des réceptions, demandes, approbations, emplacements, décisions fournisseur et responsabilités.",
     responseTitle: "Notre réponse produit",
     responseBody:
-      "YowSpare relie le cycle de stock dans un espace opérationnel unique. Les administrateurs configurent l'organisation et les permissions ; les équipes gèrent les produits, fournisseurs, demandes, achats, réceptions, positions d'entrepôt, mouvements et rapports ; les clients web et mobiles donnent accès aux fonctions adaptées au contexte de l'utilisateur.",
+      "YowSpare relie le cycle de stock dans un espace opérationnel unique. Les administrateurs configurent l'organisation et les permissions tandis que les équipes gèrent les produits, fournisseurs, demandes, achats, réceptions, positions d'entrepôt, mouvements et rapports.",
     principlesLabel: "Principes produit",
     principlesTitle: "Construit autour de la vérité opérationnelle",
     principlesBody:
@@ -184,7 +184,7 @@ const copy = {
       {
         number: "03",
         title: "Accès opérationnel",
-        body: "Les expériences web et mobiles présentent le bon contexte et prennent en charge certaines opérations hors ligne avec une synchronisation explicite.",
+        body: "La plateforme présente le bon contexte et prend en charge certaines opérations hors ligne avec une synchronisation explicite.",
       },
     ],
     storyLabel: "Histoire de l'entreprise",
@@ -195,12 +195,12 @@ const copy = {
       {
         year: "2025",
         phase: "Idée et conception",
-        body: "Définition du problème de gestion de stock, des utilisateurs cibles, du périmètre fonctionnel, de l'orientation web et mobile, de l'objectif offline-first, du modèle d'organisation et des principaux workflows.",
+        body: "Définition du problème de gestion de stock, des utilisateurs cibles, du périmètre fonctionnel, de l'objectif offline-first, du modèle d'organisation et des principaux workflows.",
       },
       {
         year: "2026",
         phase: "Développement",
-        body: "Implémentation des produits web et mobile YowSpare, intégration avec la plateforme partagée de services d'entreprise et validation progressive des workflows d'organisation, de stock, d'achat, d'entrepôt et de contrôle d'accès.",
+        body: "Implémentation de YowSpare, intégration avec la plateforme partagée de services d'entreprise et validation progressive des workflows d'organisation, de stock, d'achat, d'entrepôt et de contrôle d'accès.",
       },
     ],
     founderLabel: "Fondateur et direction",
@@ -211,9 +211,6 @@ const copy = {
     founderBodyTwo:
       "Sous sa direction, YowSpare est développé comme une plateforme de stock ciblée, avec une exigence claire : les promesses produit, décisions techniques et engagements commerciaux doivent rester compréhensibles, défendables et alignés sur le système réellement utilisé par les clients.",
     founderCompanyLink: "Découvrir Yowyob Inc. Ltd",
-    pointOfViewTitle: "Conçu pour les réalités opérationnelles de marchés variés",
-    pointOfViewBody:
-      "YowSpare prend au sérieux la connectivité variable, les équipes multilingues, les contraintes d'équipement, les devises locales et la diversité des structures d'organisation. Ces réalités orientent le produit sans le limiter à un pays, un secteur ou un type de stock.",
     ctaTitle: "Découvrez comment YowSpare relie les opérations de stock",
     ctaBody:
       "Explorez l'expérience produit ou contactez l'équipe pour discuter d'une organisation, d'un déploiement ou d'un partenariat.",
@@ -229,40 +226,38 @@ export default function AboutPage() {
 
   return (
     <div className="w-full bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="relative isolate flex min-h-[min(68svh,620px)] items-end overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
-        <Image
-          src={withAppBasePath("/icons/yowspare_3d_hero.png")}
-          alt={content.heroImageAlt}
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover object-center"
-        />
-        <div className="absolute inset-0 -z-10 bg-slate-950/72" />
-        <div className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-18 lg:px-8">
-          <p className="text-sm font-semibold text-blue-300">{content.heroLabel}</p>
-          <h1 className="mt-3 text-5xl font-bold sm:text-6xl lg:text-7xl">{content.heroTitle}</h1>
-          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg">{content.heroBody}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+      <MarketingPageHero
+        eyebrow={content.heroLabel}
+        title={content.heroTitle}
+        body={content.heroBody}
+        actions={
+          <>
             <Link
-              href="/"
-              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              href="/demo#yowspare-demo"
+              className="inline-flex min-h-11 items-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {content.explore}
             </Link>
             <Link
               href="/contact"
-              className="inline-flex min-h-11 items-center rounded-md border border-white/60 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             >
               {content.contact}
             </Link>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+        visual={
+          <MarketingBrowserFrame
+            src="/images/marketing/dashboard.png"
+            alt={content.heroImageAlt}
+            priority
+          />
+        }
+      />
 
       <main>
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)] lg:items-start">
+        <section className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+          <MarketingReveal className="grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:items-end">
             <div className="max-w-3xl">
               <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.identityTitle}</h2>
               <div className="mt-5 space-y-4 text-base leading-7 text-slate-600 dark:text-slate-300">
@@ -270,93 +265,100 @@ export default function AboutPage() {
                 <p>{content.identityBodyTwo}</p>
               </div>
             </div>
-            <dl className="border-y border-slate-200 dark:border-slate-800">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-10">
               {content.facts.map((fact) => (
-                <div key={fact.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-6 border-b border-slate-200 py-4 last:border-b-0 dark:border-slate-800">
-                  <dt className="text-sm text-slate-500 dark:text-slate-400">{fact.label}</dt>
-                  <dd className="text-sm font-semibold text-slate-950 dark:text-white">{fact.value}</dd>
+                <div key={fact.label}>
+                  <dd className="text-2xl font-semibold text-blue-700 dark:text-blue-400">{fact.value}</dd>
+                  <dt className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{fact.label}</dt>
                 </div>
               ))}
             </dl>
-          </div>
+          </MarketingReveal>
         </section>
 
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
-            <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.problemLabel}</p>
+        <section className="bg-slate-950 text-white">
+          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+            <MarketingReveal>
+            <p className="text-sm font-semibold text-blue-300">{content.problemLabel}</p>
             <div className="mt-4 grid gap-12 lg:grid-cols-2 lg:gap-16">
               <div>
-                <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.problemTitle}</h2>
-                <p className="mt-5 text-base leading-7 text-slate-600 dark:text-slate-300">{content.problemBody}</p>
+                <h2 className="text-4xl font-semibold leading-tight text-white sm:text-5xl">{content.problemTitle}</h2>
+                <p className="mt-6 text-base leading-7 text-slate-300">{content.problemBody}</p>
               </div>
-              <div className="border-l-2 border-blue-600 pl-6 lg:mt-1">
-                <h3 className="text-xl font-semibold text-slate-950 dark:text-white">{content.responseTitle}</h3>
-                <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.responseBody}</p>
+              <div className="lg:mt-20">
+                <p className="text-sm font-semibold text-blue-300">{content.responseTitle}</p>
+                <p className="mt-4 text-xl leading-8 text-slate-200">{content.responseBody}</p>
               </div>
             </div>
+            </MarketingReveal>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
+        <section className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+          <MarketingReveal>
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.principlesLabel}</p>
           <div className="mt-3 max-w-3xl">
             <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.principlesTitle}</h2>
             <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.principlesBody}</p>
           </div>
-          <div className="mt-10 grid border-y border-slate-200 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
+          </MarketingReveal>
+          <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {content.principles.map((principle, index) => (
-              <article
-                key={principle.number}
-                className={`py-6 sm:px-6 ${index > 0 ? "border-t border-slate-200 sm:border-t-0 sm:[&:nth-child(2n+1)]:border-l-0 sm:[&:nth-child(n+3)]:border-t lg:border-l lg:[&:nth-child(n+3)]:border-t-0 dark:border-slate-800" : "sm:pl-0"}`}
-              >
-                <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{principle.number}</p>
+              <MarketingReveal key={principle.number} delay={index * 70}>
+              <article>
+                <p className="text-5xl font-semibold text-blue-100 dark:text-slate-800">{principle.number}</p>
                 <h3 className="mt-3 text-lg font-semibold text-slate-950 dark:text-white">{principle.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{principle.body}</p>
               </article>
+              </MarketingReveal>
             ))}
           </div>
         </section>
 
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
+        <section className="bg-[#eef5f7] dark:bg-slate-900">
+          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+            <MarketingReveal>
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-start">
               <div>
                 <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.productTitle}</h2>
                 <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.productBody}</p>
               </div>
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="grid gap-8 sm:grid-cols-3">
                 {content.productLayers.map((layer) => (
-                  <article key={layer.number} className="grid gap-3 border-b border-slate-200 py-6 sm:grid-cols-[3rem_13rem_minmax(0,1fr)] sm:gap-5 dark:border-slate-800">
+                  <article key={layer.number} className="border-t border-slate-300 pt-6 dark:border-slate-700">
                     <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{layer.number}</p>
-                    <h3 className="font-semibold text-slate-950 dark:text-white">{layer.title}</h3>
-                    <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{layer.body}</p>
+                    <h3 className="mt-4 font-semibold text-slate-950 dark:text-white">{layer.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{layer.body}</p>
                   </article>
                 ))}
               </div>
             </div>
+            </MarketingReveal>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
+        <section className="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+          <MarketingReveal>
           <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">{content.storyLabel}</p>
           <div className="mt-3 max-w-3xl">
             <h2 className="text-3xl font-semibold text-slate-950 dark:text-white">{content.storyTitle}</h2>
             <p className="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{content.storyBody}</p>
           </div>
-          <ol className="mt-10 border-y border-slate-200 dark:border-slate-800">
+          </MarketingReveal>
+          <ol className="mt-14 grid gap-12 lg:grid-cols-2">
             {content.timeline.map((item) => (
-              <li key={item.year} className="grid gap-3 border-b border-slate-200 py-7 last:border-b-0 sm:grid-cols-[7rem_14rem_minmax(0,1fr)] sm:gap-6 dark:border-slate-800">
-                <p className="text-2xl font-semibold text-blue-700 dark:text-blue-400">{item.year}</p>
-                <h3 className="font-semibold text-slate-950 dark:text-white sm:pt-1">{item.phase}</h3>
-                <p className="text-sm leading-6 text-slate-600 dark:text-slate-300 sm:pt-1">{item.body}</p>
+              <li key={item.year}>
+                <p className="text-6xl font-semibold text-blue-100 dark:text-slate-800">{item.year}</p>
+                <h3 className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">{item.phase}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="border-y border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-center lg:px-8 lg:py-20">
-            <div className="relative aspect-square w-full max-w-72 overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <section className="bg-[#eef5f7] dark:bg-slate-900">
+          <MarketingReveal className="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-center lg:px-8 lg:py-28">
+            <div className="relative aspect-[4/5] w-full max-w-sm overflow-hidden rounded-md bg-white shadow-[0_24px_70px_rgba(15,23,42,0.16)] dark:bg-slate-950">
               <Image
                 src={withAppBasePath("/djotio.jpeg")}
                 alt={content.founderName}
@@ -384,18 +386,11 @@ export default function AboutPage() {
                 <span aria-hidden="true" className="ml-2">&#8599;</span>
               </a>
             </div>
-          </div>
+          </MarketingReveal>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
-          <div className="border-l-2 border-blue-600 pl-6 sm:pl-8">
-            <h2 className="max-w-4xl text-2xl font-semibold text-slate-950 dark:text-white">{content.pointOfViewTitle}</h2>
-            <p className="mt-4 max-w-4xl text-base leading-7 text-slate-600 dark:text-slate-300">{content.pointOfViewBody}</p>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 pb-16 lg:px-8 lg:pb-20">
-          <div className="rounded-lg border border-blue-700 bg-blue-700 px-6 py-8 text-white dark:border-blue-600 dark:bg-blue-800 sm:px-8">
+        <section className="bg-blue-700 px-6 py-20 text-white lg:py-24">
+          <MarketingReveal className="mx-auto max-w-7xl">
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
               <div>
                 <h2 className="text-2xl font-semibold">{content.ctaTitle}</h2>
@@ -416,7 +411,7 @@ export default function AboutPage() {
                 </Link>
               </div>
             </div>
-          </div>
+          </MarketingReveal>
         </section>
       </main>
     </div>
