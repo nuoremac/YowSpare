@@ -21,7 +21,7 @@
 
 ## Integration Into Host Frontends (`comops-frontend` / `ksm-frontend`)
 
-YowSpare can now run under a route prefix (example: `/yowspare`) so it can be mounted inside another frontend host.
+YowSpare can now run under a route prefix  so it can be mounted inside another frontend host.
 
 ### 1) YowSpare env (build-time)
 
