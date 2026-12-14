@@ -5,38 +5,38 @@ import Link from "next/link";
 
 import { useT } from "@/components/i18n/useT";
 import { withAppBasePath } from "@/lib/basePath";
-import { KSM_ACCOUNT_URL } from "@/lib/ksm";
+import { YOWYOB_ACCOUNT_URL } from "@/lib/yowyob";
 
 const copy = {
   en: {
-    label: "KSM identity",
-    title: "A KSM account is required to use YowSpare",
+    label: "Yowyob identity",
+    title: "A Yowyob account is required to use YowSpare",
     body:
-      "YowSpare is a service in the KSM ecosystem. Your KSM account provides the identity used to access YowSpare and the services enabled for your workspace.",
+      "YowSpare is a service of Yowyob. Your Yowyob account provides the identity used to access YowSpare and the services enabled for your workspace.",
     note:
-      "Continue to KSM to create or recover your account. Once your account is ready, return to YowSpare and sign in.",
-    continue: "Continue with KSM",
-    existing: "Already have a KSM account?",
+      "Continue to Yowyob to create or recover your account. Once your account is ready, return to YowSpare and sign in.",
+    continue: "Continue with Yowyob",
+    existing: "Already have a Yowyob account?",
     signIn: "Sign in to YowSpare",
     back: "Back to YowSpare",
     language: "Language",
   },
   fr: {
-    label: "Identité KSM",
-    title: "Un compte KSM est nécessaire pour utiliser YowSpare",
+    label: "Identité Yowyob",
+    title: "Un compte Yowyob est nécessaire pour utiliser YowSpare",
     body:
-      "YowSpare est un service de l’écosystème KSM. Votre compte KSM fournit l’identité utilisée pour accéder à YowSpare et aux services activés dans votre espace.",
+      "YowSpare est un service de Yowyob. Votre compte Yowyob fournit l’identité utilisée pour accéder à YowSpare et aux services activés dans votre espace.",
     note:
-      "Continuez vers KSM pour créer ou récupérer votre compte. Une fois votre compte prêt, revenez sur YowSpare et connectez-vous.",
-    continue: "Continuer avec KSM",
-    existing: "Vous avez déjà un compte KSM ?",
+      "Continuez vers Yowyob pour créer ou récupérer votre compte. Une fois votre compte prêt, revenez sur YowSpare et connectez-vous.",
+    continue: "Continuer avec Yowyob",
+    existing: "Vous avez déjà un compte Yowyob ?",
     signIn: "Se connecter à YowSpare",
     back: "Retour à YowSpare",
     language: "Langue",
   },
 } as const;
 
-export default function KsmAccountGateway() {
+export default function YowyobAccountGateway() {
   const { lang, setLang } = useT();
   const content = copy[lang];
 
@@ -85,12 +85,12 @@ export default function KsmAccountGateway() {
           <div className="w-full max-w-xl rounded-lg border border-slate-200 bg-white px-6 py-8 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:px-10 sm:py-10">
             <div className="flex justify-center">
               <Image
-                src={withAppBasePath("/icons/KsmIcon.png")}
-                alt="KSM"
-                width={109}
-                height={128}
+                src={withAppBasePath("/images/marketing/yowyob.png")}
+                alt="Yowyob"
+                width={164}
+                height={97}
                 priority
-                className="h-28 w-auto object-contain sm:h-32"
+                className="h-20 w-auto object-contain sm:h-24"
               />
             </div>
 
@@ -113,16 +113,18 @@ export default function KsmAccountGateway() {
             </div>
 
             <a
-              href={KSM_ACCOUNT_URL}
+              href={YOWYOB_ACCOUNT_URL}
               className="mt-7 flex min-h-12 w-full items-center justify-center gap-3 rounded-md bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
-              <Image
-                src={withAppBasePath("/icons/KsmIcon.png")}
-                alt=""
-                width={22}
-                height={26}
-                className="h-6 w-auto object-contain"
-              />
+              <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1">
+                <Image
+                  src={withAppBasePath("/images/marketing/yowyob.png")}
+                  alt=""
+                  width={24}
+                  height={14}
+                  className="h-full w-full object-contain"
+                />
+              </span>
               <span>{content.continue}</span>
               <span aria-hidden="true">→</span>
             </a>

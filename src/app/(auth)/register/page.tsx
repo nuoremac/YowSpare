@@ -1,5 +1,5 @@
-import KsmAccountGateway from "@/components/KsmAccountGateway";
+import YowyobAccountGateway from "@/components/YowyobAccountGateway";
 
 export default function RegisterPage() {
-  return <KsmAccountGateway />;
+  return <YowyobAccountGateway />;
 }

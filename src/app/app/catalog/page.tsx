@@ -173,14 +173,27 @@ export default function CatalogPage() {
         if (!mounted) return;
         setProducts(productsData || []);
         setCategories(categoriesData || []);
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!mounted) return;
-        if (err?.status === 401) {
+        const error = err as {
+          status?: number;
+          body?: { errorCode?: string };
+        } | null;
+        if (error?.status === 401) {
           logout();
           router.replace("/");
           return;
         }
-        setLoadError(t("app.catalog.error.load"));
+        if (
+          error?.status === 403 &&
+          error.body?.errorCode === "ORGANIZATION_SERVICE_NOT_SUBSCRIBED"
+        ) {
+          setLoadError(t("app.catalog.error.serviceDisabled"));
+        } else if (error?.status === 403) {
+          setLoadError(t("app.catalog.error.accessDenied"));
+        } else {
+          setLoadError(t("app.catalog.error.load"));
+        }
       } finally {
         if (mounted) setLoading(false);
       }

@@ -173,8 +173,12 @@ export default function ProfilePage() {
  profilePhotoUrl: nextPhotoUrl,
  });
  setPhotoSuccess(t("app.profile.photo.saved"));
- } catch {
- setPhotoError(t("app.profile.photo.error"));
+ } catch (error: unknown) {
+ setPhotoError(
+ getErrorStatus(error) === 401
+ ? t("app.profile.photo.sessionExpired")
+ : t("app.profile.photo.error")
+ );
  } finally {
  setPhotoUploading(false);
  }

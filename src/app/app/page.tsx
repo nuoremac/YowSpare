@@ -8,6 +8,7 @@ import { useSession } from "@/store/session";
 import { useT } from "@/components/i18n/useT";
 import { usePageSearch } from "@/components/PageSearchContext";
 import { getPersonDisplayName } from "@/lib/personName";
+import { getOrganizationId } from "@/lib/api";
 import {
  AgenciesService,
  EmployeesRolesService,
@@ -60,6 +61,10 @@ export default function AppHomePage() {
  const hasLoadedRef = useRef(false);
  const userIdRef = useRef<string | undefined>(undefined);
  const displayName = getPersonDisplayName(user);
+ const workspaceName = [orgs[0], tenant]
+ .flatMap((organization) => [organization?.displayName, organization?.name, organization?.shortName, organization?.longName, organization?.legalName])
+ .find((name) => typeof name === "string" && name.trim())?.trim()
+ || t("app.dashboard.context.workspaceUnknown");
 
  useEffect(() => {
  if (!user) return;
@@ -73,8 +78,9 @@ export default function AppHomePage() {
  setLoading(true);
  setLoadError("");
  try {
+ const organizationId = getOrganizationId() || user.organizationId || tenant?.id;
  const results = await Promise.allSettled([
- tenant?.id ? OrganizationsService.getOrganizationById(tenant.id) : Promise.resolve(null),
+ organizationId ? OrganizationsService.getOrganizationById(organizationId) : Promise.resolve(null),
  AgenciesService.getAgencies(),
  // Optional: many roles aren't allowed to list employees.
  EmployeesRolesService.getEmployees(),
@@ -335,7 +341,7 @@ export default function AppHomePage() {
  <ul className="mt-3 divide-y divide-border text-sm text-foreground">
  <li className="flex items-center justify-between gap-4 py-2">
  <span className="text-muted-foreground">{t("app.dashboard.context.workspace")}</span>
- <span className="font-medium">{tenant?.name || orgs?.[0]?.name || "—"}</span>
+ <span className="font-medium">{workspaceName}</span>
  </li>
  <li className="flex items-center justify-between gap-4 py-2">
  <span className="text-muted-foreground">{t("app.dashboard.context.agency")}</span>
@@ -516,13 +522,13 @@ export default function AppHomePage() {
  <span className="font-medium text-foreground">
  {t("app.dashboard.snapshot.tenant")}
  </span>
- <span>{tenant?.name || orgs?.[0]?.name || "—"}</span>
+ <span>{workspaceName}</span>
  </li>
  <li className="flex items-center justify-between gap-3 border-b border-border pb-2">
  <span className="font-medium text-foreground">
  {t("app.dashboard.snapshot.plan")}
  </span>
- <span>{user?.plan || "—"}</span>
+ <span>{user?.plan === "FREE_TIER" ? t("app.dashboard.snapshot.freePlan") : user?.plan?.replaceAll("_", " ") || "—"}</span>
  </li>
  <li className="flex items-center justify-between gap-3">
  <span className="font-medium text-foreground">

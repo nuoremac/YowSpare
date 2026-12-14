@@ -304,7 +304,7 @@ const mapLegacyResponse = (path: string, data: unknown): unknown => {
     if (isJsonObject(data)) {
       return {
         ...data,
-        name: data.shortName || data.longName,
+        name: data.displayName || data.shortName || data.longName || data.legalName || data.name,
         serviceType: data.service,
         active: data.isActive,
         individualBusiness: data.isIndividualBusiness,

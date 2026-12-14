@@ -293,15 +293,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
  <div className="ml-auto flex items-center gap-1">
  <Link
  href="/app/settings"
- className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted"
- aria-label={t("nav.settings" as any)}
+ className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+ aria-label={t("nav.settings")}
+ title={t("nav.settings")}
  >
- <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6">
- <path
- d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM19.4 15a1 1 0 0 0 .2 1.1l.1.1a1 1 0 0 1 0 1.4l-1.2 1.2a1 1 0 0 1-1.4 0l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9V20a1 1 0 0 1-1 1h-1.7a1 1 0 0 1-1-1v-.2a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a1 1 0 0 1-1.4 0l-1.2-1.2a1 1 0 0 1 0-1.4l.1-.1A1 1 0 0 0 4.6 15a1 1 0 0 0-.9-.6H3.5a1 1 0 0 1-1-1v-1.7a1 1 0 0 1 1-1h.2a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a1 1 0 0 1 0-1.4l1.2-1.2a1 1 0 0 1 1.4 0l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4a1 1 0 0 1 1-1h1.7a1 1 0 0 1 1 1v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a1 1 0 0 1 1.4 0l1.2 1.2a1 1 0 0 1 0 1.4l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6h.2a1 1 0 0 1 1 1v1.7a1 1 0 0 1-1 1h-.2a1 1 0 0 0-.9.6Z"
- strokeLinecap="round"
- strokeLinejoin="round"
- />
+ <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+ <path d="M18.929 9.130 L21.356 10.350 L21.356 13.650 L18.929 14.870 L19.782 17.449 L17.449 19.782 L14.870 18.929 L13.650 21.356 L10.350 21.356 L9.130 18.929 L6.551 19.782 L4.218 17.449 L5.071 14.870 L2.644 13.650 L2.644 10.350 L5.071 9.130 L4.218 6.551 L6.551 4.218 L9.130 5.071 L10.350 2.644 L13.650 2.644 L14.870 5.071 L17.449 4.218 L19.782 6.551 Z" />
+ <circle cx="12" cy="12" r="3.25" />
  </svg>
  </Link>
  <button

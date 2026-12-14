@@ -14,6 +14,13 @@ import type { Supplier } from "@/yowyob-tiers/appServices";
 import { hasAuthority, hasFullOrganizationAccess } from "@/lib/accessControl";
 import { getOrganizationStorageId, getQuotationStorageKey } from "@/lib/quotationStorage";
 import ExportMenu from "@/components/ExportMenu";
+import type { Organization } from "@/lib";
+import {
+  extractOrganizationLogoFileId,
+  getOrganizationLogoBlobUrl,
+  normalizeOrganizationLogoUri,
+  readOrganizationLogoCache,
+} from "@/lib/organizationLogo";
 
 type QuotationStatus = "BROUILLON" | "ENVOYE" | "ACCEPTE" | "REFUSE";
 
@@ -203,10 +210,29 @@ function getRFQLabels(lang: RFQLang) {
   };
 }
 
-function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName = "", currency = "USD") {
+async function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", organization: Organization | null = null, currency = "USD") {
   const L = getRFQLabels(lang);
   const win = window.open("", "_blank", "width=1020,height=800");
   if (!win) return;
+
+  const companyName = organization?.name || organization?.displayName || organization?.shortName || organization?.longName || "YowSpare";
+  const cachedLogo = readOrganizationLogoCache(organization?.id || "");
+  const logoUri = normalizeOrganizationLogoUri(organization?.logoUri || cachedLogo.uri);
+  const logoId = organization?.logoId || extractOrganizationLogoFileId(logoUri) || cachedLogo.fileId;
+  let logoSrc = logoUri;
+  if (logoId) {
+    try {
+      logoSrc = await getOrganizationLogoBlobUrl({ fileId: logoId, organizationId: organization?.id });
+    } catch {
+      logoSrc = "";
+    }
+  }
+  if (win.closed) return;
+  const initials = companyName.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+  const companyContacts = [organization?.email, organization?.websiteUrl].filter(Boolean).map((value) => escHtmlRaw(String(value))).join(" &middot; ");
+  const logoMarkup = logoSrc
+    ? `<img class="company-logo" src="${escHtmlRaw(logoSrc)}" alt="${escHtmlRaw(companyName)}" onerror="this.style.display='none'"/>`
+    : `<div class="company-monogram">${escHtmlRaw(initials)}</div>`;
 
   const rows = quotation.lines.map((line, i) => `
     <tr class="${i % 2 === 0 ? "row-even" : "row-odd"}">
@@ -241,77 +267,92 @@ function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName =
 <meta charset="utf-8"/>
 <title>${L.title} — ${escHtmlRaw(quotation.quotationNumber)}</title>
 <style>
-  @page{margin:0;size:A4}
+  @page{size:A4;margin:14mm}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Roboto,"Noto Sans",Arial,sans-serif;color:#000;background:#fff;font-size:12.5px;line-height:1.5;padding:14mm 16mm}
-
-  /* Header */
-  .doc-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:2px solid #000;margin-bottom:0}
-  .company-name{font-size:20px;font-weight:800;color:#000;letter-spacing:-.02em}
-  .company-sub{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
-  .rfq-title-block{text-align:right}
-  .rfq-main-title{font-size:24px;font-weight:900;color:#000;letter-spacing:-.01em;line-height:1}
-  .rfq-sub-title{font-size:9px;color:#777;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
-
-  /* Metadata grid */
-  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid #ccc;border-top:1px solid #ccc;background:#f5f5f5;margin-top:0}
-  .meta-cell{padding:9px 14px;border-right:1px solid #ccc}
-  .meta-cell:last-child{border-right:none}
-  .meta-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#555;font-weight:600;margin-bottom:2px}
-  .meta-value{font-size:12.5px;font-weight:700;color:#000}
-
-  /* Sections */
-  .body-wrap{padding:16px 0 0}
-  .section{margin-bottom:18px}
-  .section-title{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#000;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:6px}
-  .section-title::after{content:"";flex:1;height:1px;background:#ccc}
-
-  /* Supplier box */
-  .supplier-box{background:#f5f5f5;border:1px solid #ccc;border-left:3px solid #000;padding:10px 14px}
-  .supplier-name{font-size:14px;font-weight:700;color:#000}
-  .supplier-detail{font-size:11px;color:#444;margin-top:3px}
-
-  /* Table */
-  table{width:100%;border-collapse:collapse;border:1px solid #bbb}
-  thead tr{background:#222;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  th{padding:8px 10px;text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;white-space:nowrap}
+  body{font-family:Arial,"Helvetica Neue",sans-serif;color:#1e293b;background:#fff;font-size:12px;line-height:1.55;padding:16mm;max-width:210mm;margin:auto}
+  .doc-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:24px;border-bottom:3px solid #0f766e}
+  .company-brand{display:flex;align-items:center;gap:16px;min-width:0;flex:1}
+  .company-logo{width:82px;height:72px;object-fit:contain;flex-shrink:0}
+  .company-monogram{width:64px;height:64px;border:1px solid #cbd5e1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#0f766e;flex-shrink:0}
+  .company-name{font-size:21px;line-height:1.2;font-weight:750;color:#0f172a;overflow-wrap:anywhere}
+  .company-sub{font-size:9px;color:#64748b;letter-spacing:.06em;margin-top:7px}
+  .company-contacts{font-size:10px;color:#475569;margin-top:6px;overflow-wrap:anywhere}
+  .rfq-title-block{text-align:right;max-width:45%;flex-shrink:0}
+  .document-badge{display:inline-block;background:#e6f4f1;color:#0f766e;border:1px solid #bce0d6;border-radius:6px;padding:3px 9px;font-size:10px;letter-spacing:.12em;font-weight:700;margin-bottom:8px}
+  .rfq-main-title{font-size:22px;line-height:1.2;letter-spacing:-.04em;color:#0f172a;font-weight:750}
+  .rfq-sub-title{font-size:8px;color:#64748b;letter-spacing:.1em;margin-top:6px}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px 0;border-bottom:1px solid #e2e8f0}
+  .meta-cell{min-width:0}
+  .meta-label{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin-bottom:4px}
+  .meta-value{font-size:12px;font-weight:700;color:#0f172a;overflow-wrap:anywhere}
+  .body-wrap{padding-top:22px}
+  .section{margin-bottom:22px}
+  .section-title{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#0f766e;font-weight:700;margin-bottom:10px}
+  .supplier-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;break-inside:avoid}
+  .supplier-name{font-size:15px;font-weight:700;color:#0f172a}
+  .supplier-detail{font-size:11px;color:#475569;margin-top:5px;white-space:pre-line}
+  .payment-detail{font-size:10px;color:#64748b;margin-top:10px;padding-top:9px;border-top:1px solid #e2e8f0}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  thead{display:table-header-group}
+  thead tr{background:#eef4f5;color:#334155}
+  th{padding:10px 7px;text-align:left;font-size:8px;line-height:1.45;text-transform:uppercase;letter-spacing:.04em;font-weight:700;border-top:1px solid #dbe5e8;border-bottom:1px solid #dbe5e8;overflow-wrap:anywhere}
+  th:nth-child(1){width:5%}th:nth-child(2){width:15%}th:nth-child(3){width:25%}th:nth-child(4){width:7%}th:nth-child(5){width:10%}th:nth-child(6){width:19%}th:nth-child(7){width:19%}
   th.center,td.center{text-align:center}
-  td.right{text-align:right}
-  td{padding:8px 10px;font-size:12px;color:#000;border-bottom:1px solid #ddd;vertical-align:middle}
-  .row-even{background:#fff}
-  .row-odd{background:#f5f5f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  tr:last-child td{border-bottom:none}
-  .mono{font-family:"Courier New",monospace;font-size:11.5px;color:#000;font-weight:600}
-  .tbd{color:#aaa;font-style:italic;font-size:11px}
+  td.right{text-align:right;font-variant-numeric:tabular-nums}
+  td{padding:11px 7px;font-size:10px;border-bottom:1px solid #e2e8f0;vertical-align:top;overflow-wrap:anywhere}
+  tr{break-inside:avoid}
+  .row-odd{background:#f8fafc}
+  .mono{font-family:"Courier New",monospace;font-size:9px;color:#475569}
   .bold{font-weight:700}
-
-  /* Totals hint */
-  .totals-hint{background:#f5f5f5;border:1px dashed #999;padding:10px 14px;margin-top:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .totals-hint-title{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#555;font-weight:600;margin-bottom:7px}
-  .totals-hint-row{display:flex;justify-content:space-between;font-size:11px;color:#444;padding:3px 0;border-bottom:1px dashed #ccc}
-  .totals-hint-row:last-child{border-bottom:none;font-weight:700;color:#000}
-  .totals-hint-line{color:#bbb;font-style:italic}
-
-  /* Instructions */
-  .instructions{background:#f5f5f5;border:1px solid #bbb;padding:9px 13px;font-size:11px;color:#333;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-
-  /* Signatures */
-  .signatures{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
-  .sig-box{border:1px solid #bbb;padding:12px 14px}
-  .sig-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#000;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #ccc}
-  .sig-space{height:72px;border-bottom:1px solid #000}
-
-  /* Footer */
-  .doc-footer{margin-top:22px;padding-top:8px;border-top:1px solid #ccc;display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#888}
+  .summary-layout{display:grid;grid-template-columns:minmax(0,1fr) 78mm;gap:22px;align-items:start;margin:18px 0 20px;break-inside:avoid}
+  .summary-layout .totals-hint{margin:0}
+  .totals-hint{width:78mm;max-width:100%;margin:18px 0 0 auto;border:1px solid #dbe5e8;border-radius:10px;padding:14px 16px;break-inside:avoid}
+  .totals-hint-title{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;font-weight:700;margin-bottom:8px}
+  .totals-hint-row{display:flex;justify-content:space-between;gap:14px;font-size:10px;padding:5px 0;color:#475569;font-variant-numeric:tabular-nums}
+  .totals-hint-row span:last-child{text-align:right;white-space:nowrap}
+  .totals-hint-row:last-child{border-top:2px solid #0f766e;margin-top:8px;padding-top:10px;font-size:14px;font-weight:700;color:#0f766e}
+  .instructions{border-left:3px solid #b4d8d0;padding:8px 12px;color:#64748b;font-size:10px;line-height:1.7;break-inside:avoid}
+  .signatures{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px;break-inside:avoid}
+  .sig-box{border:1px solid #e2e8f0;border-radius:10px;padding:13px 15px}
+  .sig-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#475569}
+  .sig-space{height:56px;border-bottom:1px solid #cbd5e1}
+  .doc-footer{margin-top:24px;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:18px;font-size:8px;color:#64748b;break-inside:avoid}
+  @media print{
+    body{padding:0;max-width:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .doc-header{padding-bottom:12px}
+    .company-logo{height:56px;width:72px}
+    .company-monogram{height:52px;width:52px}
+    .meta-grid{padding:8px 0}
+    .body-wrap{padding-top:16px}
+    .section{margin-bottom:16px}
+    .supplier-box{padding:12px 14px}
+    td{padding:8px 7px}
+    .totals-hint{margin-top:12px;padding:10px 14px}
+    .totals-hint-row{padding:2px 0}
+    .summary-layout{margin:12px 0 16px}
+    .summary-layout .totals-hint{margin:0}
+    .payment-detail{margin-top:6px;padding-top:6px}
+    .instructions{font-size:9px}
+    .signatures{margin-top:16px}
+    .sig-box{padding:10px 14px}
+    .sig-space{height:40px}
+    .doc-footer{margin-top:16px}
+  }
 </style>
 </head>
 <body>
   <div class="doc-header">
-    <div>
-      <div class="company-name">${escHtmlRaw(tenantName || "YowSpare")}</div>
-      <div class="company-sub">${L.companySub}</div>
+    <div class="company-brand">
+      ${logoMarkup}
+      <div>
+        <div class="company-name">${escHtmlRaw(companyName)}</div>
+        <div class="company-sub">${L.companySub}</div>
+        ${companyContacts ? `<div class="company-contacts">${companyContacts}</div>` : ""}
+      </div>
     </div>
     <div class="rfq-title-block">
+      <div class="document-badge">RFQ</div>
       <div class="rfq-main-title">${L.title.toUpperCase()}</div>
       <div class="rfq-sub-title">${L.subtitle}</div>
     </div>
@@ -343,6 +384,7 @@ function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName =
       <div class="supplier-box">
         <div class="supplier-name">${escHtmlRaw(quotation.supplierName || "—")}</div>
         ${quotation.supplierAddress ? `<div class="supplier-detail">${escHtmlRaw(quotation.supplierAddress)}</div>` : ""}
+        ${quotation.paymentMethod ? `<div class="payment-detail">${L.payment} : ${escHtmlRaw(quotation.paymentMethod)}</div>` : ""}
       </div>
     </div>
 
@@ -362,13 +404,15 @@ function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName =
         </thead>
         <tbody>${rows}</tbody>
       </table>
+    </div>
+
+    <div class="summary-layout">
+      <div class="instructions">${L.instructions}</div>
       <div class="totals-hint">
         <div class="totals-hint-title">${L.totalsTitle}</div>
         ${totalsRows}
       </div>
     </div>
-
-    <div class="instructions">${L.instructions}</div>
 
     <div class="signatures">
       <div class="sig-box">
@@ -386,7 +430,16 @@ function printRFQ(quotation: QuotationRecord, lang: RFQLang = "fr", tenantName =
     <span>${L.confidential}</span>
     <span>${L.generatedBy} · ${escHtmlRaw(new Date().toLocaleDateString())}</span>
   </div>
-<script>window.onload=function(){window.print()}<\/script>
+<script>
+window.addEventListener("load", async function () {
+  await Promise.all(Array.from(document.images).map(function (image) {
+    return image.decode ? image.decode().catch(function () {}) : Promise.resolve();
+  }));
+  if (document.fonts) await document.fonts.ready;
+  window.focus();
+  window.print();
+}, { once: true });
+<\/script>
 </body>
 </html>`);
   win.document.close();
@@ -893,7 +946,7 @@ export default function QuotationsPage() {
                       <button
                         type="button"
                         title={t("app.procurement.quotation.action.printRfq")}
-                        onClick={() => printRFQ(quote, lang as RFQLang, tenant?.name || "", currency)}
+                        onClick={() => { void printRFQ(quote, lang as RFQLang, tenant, currency); }}
                         className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground hover:border-primary"
                       >
                         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -1099,7 +1152,7 @@ export default function QuotationsPage() {
                   csvLabel={t("app.common.export.csv")}
                   pdfLabel={t("app.common.export.pdf")}
                   onCsv={() => downloadRFQCsv(selectedQuotation, lang as RFQLang)}
-                  onPdf={() => printRFQ(selectedQuotation, lang as RFQLang, tenant?.name || "", currency)}
+                  onPdf={() => { void printRFQ(selectedQuotation, lang as RFQLang, tenant, currency); }}
                 />
               </div>
             </div>
